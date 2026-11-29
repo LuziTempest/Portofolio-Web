@@ -1,0 +1,29 @@
+:root {
+  color-scheme: dark;
+  scrollbar-color: #354c71 #080d19;
+  scrollbar-width: thin;
+  background: #05070f;
+  color: #f3f6ff;
+  font-family: var(--font-geist), Arial, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid #a9cdff;
+  outline-offset: 5px;
+}
