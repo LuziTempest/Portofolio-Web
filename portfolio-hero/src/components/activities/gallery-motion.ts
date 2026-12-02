@@ -1,5 +1,8 @@
 const introduction = 1.35;
 const lastPhotoHold = 0.8;
+const photoHold = 0.16;
+export const galleryPhotoWidth = 480;
+export const galleryPanelHeight = 320;
 
 type Panel = {
   left: number;
@@ -8,7 +11,6 @@ type Panel = {
   rightTop: number;
   leftBottom: number;
   rightBottom: number;
-  radius: number;
   opacity: number;
 };
 
@@ -33,7 +35,6 @@ function interpolate(from: Panel, to: Panel, progress: number): Panel {
     rightTop: mix(from.rightTop, to.rightTop, progress),
     leftBottom: mix(from.leftBottom, to.leftBottom, progress),
     rightBottom: mix(from.rightBottom, to.rightBottom, progress),
-    radius: mix(from.radius, to.radius, progress),
     opacity: mix(from.opacity, to.opacity, progress),
   };
 }
@@ -47,7 +48,7 @@ export function getGalleryProgress(progress: number, photoCount: number) {
   const intro = clamp(units / introduction);
   const photos = Math.max(0, Math.min(photoCount - 1, units - introduction));
   const index = Math.floor(photos);
-  const shift = ease(photos - index);
+  const shift = ease((photos - index - photoHold) / (1 - photoHold));
   const opening = ease((intro - 0.61) / 0.39);
 
   return {
@@ -75,7 +76,6 @@ export function createGalleryLayout(width: number, height: number) {
     rightTop: top,
     leftBottom: bottom,
     rightBottom: bottom,
-    radius: compact ? 12 : 18,
     opacity: 1,
   };
 
@@ -86,7 +86,6 @@ export function createGalleryLayout(width: number, height: number) {
     rightTop: 2,
     leftBottom: bottom - 2,
     rightBottom: 2 + highlightHeight * (compact ? 0.66 : 0.78),
-    radius: compact ? 14 : 20,
     opacity: 1,
   };
 
@@ -99,7 +98,6 @@ export function createGalleryLayout(width: number, height: number) {
     rightTop: incomingTop - highlightHeight * 0.25,
     leftBottom: incomingTop + highlightHeight * 0.63,
     rightBottom: incomingTop + highlightHeight * 0.28,
-    radius: preview.radius,
     opacity: 0,
   };
 
@@ -111,7 +109,6 @@ export function createGalleryLayout(width: number, height: number) {
       rightTop: height - panel.leftBottom,
       leftBottom: height - panel.rightTop,
       rightBottom: height - panel.leftTop,
-      radius: panel.radius,
       opacity: panel.opacity,
     };
   }
@@ -126,11 +123,10 @@ export function createGalleryLayout(width: number, height: number) {
 
   return {
     overlap,
+    stops: [opposite(incoming), opposite(preview), highlight, preview, incoming],
     center: highlight,
     preview,
     afterview: opposite(preview),
-    incoming,
-    outgoing: opposite(incoming),
     closedPreview,
     closedAfterview: opposite(closedPreview),
   };
@@ -147,7 +143,7 @@ export function getPanel(
   progress: ReturnType<typeof getGalleryProgress>,
   offset: number,
 ) {
-  const { center, preview, afterview, incoming, outgoing } = layout;
+  const { center, preview, afterview, stops } = layout;
 
   if (progress.opening < 1) {
     if (offset === 1) return interpolate(layout.closedPreview, preview, progress.opening);
@@ -163,11 +159,9 @@ export function getPanel(
       rightTop: center.rightTop + halfHeight,
       leftBottom: center.leftBottom - halfHeight,
       rightBottom: center.rightBottom - halfHeight,
-      radius: center.radius * progress.scale,
     };
   }
 
-  const stops = [outgoing, afterview, center, preview, incoming];
   const slot = offset + 2;
   const leadingStop = Math.min(3, Math.floor(slot));
   const panel = interpolate(stops[leadingStop], stops[leadingStop + 1], slot - leadingStop);
@@ -177,34 +171,38 @@ export function getPanel(
   return { ...panel, left: panel.left + offsetX, right: panel.right + offsetX };
 }
 
-export function drawPanel(panel: Panel, side: "left" | "right") {
-  const width = panel.right - panel.left;
-  const y = Math.min(panel.leftTop, panel.rightTop);
-  const height = Math.max(panel.leftBottom, panel.rightBottom) - y;
-  const topLeft = panel.leftTop - y;
-  const topRight = panel.rightTop - y;
-  const bottomLeft = panel.leftBottom - y;
-  const bottomRight = panel.rightBottom - y;
-  const radius = Math.min(panel.radius, width * 0.21, height * 0.13);
-  const firstControl = width * 0.42;
-  const secondControl = width * 0.58;
+export function photoTransform(
+  box: ReturnType<typeof drawPanel>,
+  sourceHeight: number,
+  focalX: number,
+  focalY: number,
+) {
+  const scale = Math.max(box.width / galleryPhotoWidth, box.height / sourceHeight);
+  const x = (box.width - galleryPhotoWidth * scale) * focalX / box.scaleX;
+  const y = ((box.height - sourceHeight * scale) * focalY + box.photoTop - box.shear * x) / box.scaleY;
+  const horizontal = scale / box.scaleX;
 
-  const topEdge = `M ${radius} ${topLeft} C ${firstControl} ${topLeft} ${secondControl} ${topRight} ${width - radius} ${topRight}`;
-  const bottomEdge = `C ${secondControl} ${bottomRight} ${firstControl} ${bottomLeft} ${radius} ${bottomLeft}`;
-  const outline = [
-    topEdge,
-    `Q ${width} ${topRight} ${width} ${topRight + radius}`,
-    `L ${width} ${bottomRight - radius} Q ${width} ${bottomRight} ${width - radius} ${bottomRight}`,
-    bottomEdge,
-    `Q 0 ${bottomLeft} 0 ${bottomLeft - radius} L 0 ${topLeft + radius} Q 0 ${topLeft} ${radius} ${topLeft} Z`,
-  ].join(" ");
+  // Cancel the panel's shear and non-uniform scale so the photo keeps its crop and aspect ratio.
+  return `matrix(${horizontal}, ${-box.shear * horizontal / box.scaleY}, 0, ${scale / box.scaleY}, ${x}, ${y})`;
+}
+
+export function drawPanel(panel: Panel) {
+  const width = panel.right - panel.left;
+  const top = Math.min(panel.leftTop, panel.rightTop);
+  const height = Math.max(panel.leftBottom, panel.rightBottom) - top;
+  const drift = ((panel.rightTop - panel.leftTop) + (panel.rightBottom - panel.leftBottom)) / 2;
+  const scaleX = width / galleryPhotoWidth;
+  const scaleY = Math.max(1, height - Math.abs(drift)) / galleryPanelHeight;
+  const shear = drift / galleryPhotoWidth;
+  const photoTop = Math.min(0, drift);
 
   return {
-    x: panel.left,
-    y,
     width,
     height,
-    outline,
-    sweep: side === "right" ? topEdge : `M ${width - radius} ${bottomRight} ${bottomEdge}`,
+    scaleX,
+    scaleY,
+    shear,
+    photoTop,
+    transform: `matrix(${scaleX}, ${shear}, 0, ${scaleY}, ${panel.left}, ${top - photoTop})`,
   };
 }

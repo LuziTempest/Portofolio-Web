@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import { alignInitialSection } from "../section-anchor";
+import { alignInitialSection, savedProjectsOffset } from "../section-anchor";
 import type { Project } from "./project-data";
 import {
   assemblyTime,
@@ -14,9 +15,29 @@ import {
   projectScrollUnits,
   scrollScene,
 } from "./project-motion";
+import { gsap, motionPreference, stickyScroll } from "../scroll-motion";
 import styles from "./project-showcase.module.css";
 
+const DetailLink = motion.create(Link);
+
 type ProjectCard = Pick<Project, "slug" | "title" | "category" | "cover">;
+
+function rememberProjectScroll(section: HTMLElement) {
+  const state: unknown = window.history.state;
+  const historyState = state && typeof state === "object" ? state : {};
+  window.history.replaceState({ ...historyState, portfolioProjectsOffset: -section.getBoundingClientRect().top }, "");
+}
+
+function restoreProjectScroll(section: HTMLElement) {
+  const offset = savedProjectsOffset();
+  if (offset === null) return 0;
+
+  // The homepage adds its sticky scroll space when its sections mount.
+  return requestAnimationFrame(() => {
+    const top = window.scrollY + section.getBoundingClientRect().top + offset;
+    window.scrollTo({ top, behavior: "instant" });
+  });
+}
 
 export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[] }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -24,6 +45,7 @@ export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[]
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const count = projects.length;
+  const reduce = useReducedMotion();
 
   useLayoutEffect(() => {
     const section = sectionRef.current!;
@@ -36,158 +58,119 @@ export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[]
       caption: element.querySelector<HTMLElement>("[data-project-caption]")!,
       active: null as boolean | null,
     }));
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let layout: ReturnType<typeof projectLayout> | null = null;
-    let frame = 0;
-    let nearby = false;
-    let started = false;
-    let elapsed = 0;
-    let lastTick: number | null = null;
-    let lastOffset = -1;
-    let lastElapsed = -1;
-    let travel = 0;
-    let stickyTop = 0;
-    let stageHeight = 0;
+    const media = gsap.matchMedia();
+    const restoreFrame = restoreProjectScroll(section);
 
-    function paint(now: number) {
-      frame = 0;
-      if (!layout || reducedMotion.matches) return;
+    media.add(motionPreference, () => {
+      section.setAttribute("data-project-motion", "");
+      let layout: ReturnType<typeof projectLayout>;
+      let scene = scrollScene(0, count);
+      let lastScene: typeof scene | null = null;
+      let elapsed = 0;
+      let lastElapsed = -1;
+      let ticking = false;
+      let titleVisible = false;
+      let started = false;
 
-      const trackBounds = track.getBoundingClientRect();
-      const offset = Math.max(0, Math.min(travel, stickyTop - trackBounds.top));
-      const scene = scrollScene(travel > 0 ? offset / travel : 0, count);
-      const stageTop = Math.min(trackBounds.bottom - stageHeight, Math.max(stickyTop, trackBounds.top));
-      const titleVisible = stageTop + layout.center.y < window.innerHeight - 12 && stageTop + stageHeight > 0;
+      function paint() {
+        const sceneChanged = lastScene !== scene;
+        if (!sceneChanged && lastElapsed === elapsed) return;
+        lastScene = scene;
+        lastElapsed = elapsed;
 
-      if (!started && titleVisible) {
-        started = true;
-        if (scene.departure > 0) elapsed = assemblyTime(count);
-      }
+        if (sceneChanged) {
+          stage.style.setProperty("--title-x", `${mix(layout.center.x, layout.heading.x, scene.departure)}px`);
+          stage.style.setProperty("--title-y", `${mix(layout.center.y, layout.heading.y, scene.departure)}px`);
+          stage.style.setProperty("--title-scale", String(mix(1, layout.headingScale, scene.departure)));
+          stage.style.setProperty("--orbit-opacity", String(1 - scene.departure));
+        }
 
-      // Scroll holds the last displayed orbit position until the visitor returns to the opening.
-      if (started && titleVisible && scene.departure === 0 && nearby && !document.hidden) {
-        if (lastTick !== null) elapsed += Math.max(0, Math.min(48, now - lastTick));
-        lastTick = now;
-        schedule();
-      } else {
-        lastTick = null;
-      }
+        for (const [index, card] of cards.entries()) {
+          const from = orbitPose(layout, index, count, elapsed);
+          const pose = projectPose(layout, index, scene, from);
+          const style = card.element.style;
+          style.setProperty("--card-x", `${pose.x}px`);
+          style.setProperty("--card-y", `${pose.y}px`);
+          style.setProperty("--card-scale", String(pose.scale));
+          style.setProperty("--card-opacity", String(pose.opacity));
+          style.setProperty("--card-light", String(pose.light));
+          style.setProperty("--card-z", String(pose.z));
+          style.setProperty("--caption-opacity", String(Math.max(0, Math.min(1, (pose.emphasis - 0.57) / 0.33))));
 
-      const offsetChanged = lastOffset !== offset;
-      if (!offsetChanged && lastElapsed === elapsed) return;
-      lastOffset = offset;
-      lastElapsed = elapsed;
-
-      if (offsetChanged) {
-        stage.style.setProperty("--title-x", `${mix(layout.center.x, layout.heading.x, scene.departure)}px`);
-        stage.style.setProperty("--title-y", `${mix(layout.center.y, layout.heading.y, scene.departure)}px`);
-        stage.style.setProperty("--title-scale", String(mix(1, layout.headingScale, scene.departure)));
-        stage.style.setProperty("--orbit-opacity", String(1 - scene.departure));
-      }
-
-      for (const [index, card] of cards.entries()) {
-        const from = orbitPose(layout, index, count, elapsed);
-        const pose = projectPose(layout, index, scene, from);
-        const style = card.element.style;
-        style.setProperty("--card-x", `${pose.x}px`);
-        style.setProperty("--card-y", `${pose.y}px`);
-        style.setProperty("--card-scale", String(pose.scale));
-        style.setProperty("--card-opacity", String(pose.opacity));
-        style.setProperty("--card-light", String(pose.light));
-        style.setProperty("--card-z", String(pose.z));
-        style.setProperty("--caption-opacity", String(Math.max(0, Math.min(1, (pose.emphasis - 0.57) / 0.33))));
-
-        const active = pose.emphasis >= 0.69;
-        if (card.active !== active) {
-          if (!active && card.caption.contains(document.activeElement)) heading.focus({ preventScroll: true });
-          card.element.toggleAttribute("data-project-active", active);
-          if (active) card.element.removeAttribute("aria-hidden");
-          else card.element.setAttribute("aria-hidden", "true");
-          card.caption.inert = !active;
-          card.active = active;
+          const active = pose.emphasis >= 0.69;
+          if (card.active !== active) {
+            if (!active && card.caption.contains(document.activeElement)) heading.focus({ preventScroll: true });
+            card.element.toggleAttribute("data-project-active", active);
+            if (active) card.element.removeAttribute("aria-hidden");
+            else card.element.setAttribute("aria-hidden", "true");
+            card.caption.inert = !active;
+            card.active = active;
+          }
         }
       }
-    }
 
-    function schedule() {
-      if (!frame && nearby && !reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(paint);
-    }
-
-    function measure() {
-      if (reducedMotion.matches) return;
-
-      stageHeight = stage.offsetHeight;
-      layout = projectLayout(stage.clientWidth, stageHeight, heading.offsetWidth);
-      stage.style.setProperty("--project-stage-height", `${stageHeight}px`);
-      stage.style.setProperty("--cover-width", `${layout.cardWidth}px`);
-      stage.style.setProperty("--orbit-width", `${layout.radiusX * 2}px`);
-      stage.style.setProperty("--orbit-height", `${layout.radiusY * 2}px`);
-      stickyTop = Number.parseFloat(getComputedStyle(stage).top) || 0;
-      travel = Math.max(0, track.offsetHeight - stageHeight);
-      lastOffset = -1;
-      cancelAnimationFrame(frame);
-      paint(performance.now());
-    }
-
-    function resetAccess() {
-      for (const card of cards) {
-        card.element.removeAttribute("aria-hidden");
-        card.element.removeAttribute("data-project-active");
-        card.caption.inert = false;
-        card.active = null;
+      function tick(_time: number, delta: number) {
+        elapsed += Math.min(delta, 48);
+        paint();
       }
-    }
 
-    function stopPainting() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      lastTick = null;
-    }
-
-    function applyMotionPreference() {
-      section.toggleAttribute("data-project-motion", !reducedMotion.matches);
-      if (!reducedMotion.matches) measure();
-      else {
-        stopPainting();
-        resetAccess();
+      function updateTicker() {
+        const active = titleVisible && scene.departure === 0 && !document.hidden;
+        if (ticking === active) return;
+        ticking = active;
+        if (active) gsap.ticker.add(tick);
+        else gsap.ticker.remove(tick);
       }
-    }
 
-    function onVisibilityChange() {
-      if (document.hidden) stopPainting();
-      else schedule();
-    }
-
-    const resizeObserver = new ResizeObserver(measure);
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      nearby = entry.isIntersecting;
-      if (nearby) {
+      const trigger = stickyScroll(track, stage, (progress) => {
+        scene = scrollScene(progress, count);
+        if (!started && scene.departure > 0) elapsed = assemblyTime(count);
+        updateTicker();
+        paint();
+      }, () => {
+        const height = stage.offsetHeight;
+        layout = projectLayout(stage.clientWidth, height, heading.offsetWidth);
+        stage.style.setProperty("--project-stage-height", `${height}px`);
+        stage.style.setProperty("--cover-width", `${layout.cardWidth}px`);
+        stage.style.setProperty("--orbit-width", `${layout.radiusX * 2}px`);
+        stage.style.setProperty("--orbit-height", `${layout.radiusY * 2}px`);
+        lastScene = null;
+      });
+      const presence = new IntersectionObserver(([entry]) => {
+        titleVisible = entry.isIntersecting;
+        if (titleVisible && scene.departure === 0) started = true;
+        updateTicker();
+      }, { rootMargin: "0px 0px -12px" });
+      const images = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
         for (const { image } of cards) image.loading = "eager";
-        schedule();
-      } else {
-        stopPainting();
-      }
-    }, { rootMargin: "200px 0px" });
+        images.disconnect();
+      }, { rootMargin: "260px 0px" });
+      presence.observe(heading);
+      images.observe(stage);
+      document.addEventListener("visibilitychange", updateTicker);
+      const landingFrame = restoreFrame ? 0 : alignInitialSection(section);
 
-    applyMotionPreference();
-    resizeObserver.observe(stage);
-    resizeObserver.observe(heading);
-    intersectionObserver.observe(stage);
-    reducedMotion.addEventListener("change", applyMotionPreference);
-    window.addEventListener("scroll", schedule, { passive: true });
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    const landingFrame = reducedMotion.matches ? 0 : alignInitialSection(section);
+      return () => {
+        trigger.kill();
+        gsap.ticker.remove(tick);
+        presence.disconnect();
+        images.disconnect();
+        document.removeEventListener("visibilitychange", updateTicker);
+        cancelAnimationFrame(landingFrame);
+        section.removeAttribute("data-project-motion");
+        for (const card of cards) {
+          card.element.removeAttribute("aria-hidden");
+          card.element.removeAttribute("data-project-active");
+          card.caption.inert = false;
+          card.active = null;
+        }
+      };
+    });
 
     return () => {
-      stopPainting();
-      cancelAnimationFrame(landingFrame);
-      resizeObserver.disconnect();
-      intersectionObserver.disconnect();
-      reducedMotion.removeEventListener("change", applyMotionPreference);
-      window.removeEventListener("scroll", schedule);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      section.removeAttribute("data-project-motion");
-      resetAccess();
+      media.revert();
+      cancelAnimationFrame(restoreFrame);
     };
   }, [count]);
 
@@ -200,7 +183,7 @@ export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[]
           <div className={styles.cards}>
             {projects.map((project) => (
               <article className={styles.card} data-project-card={project.slug} key={project.slug}>
-                <div className={styles.cover}>
+                <motion.div className={styles.cover} whileHover={reduce ? undefined : { scale: 1.012 }} transition={{ duration: 0.2 }}>
                   <Image
                     src={project.cover.src}
                     alt={project.cover.alt}
@@ -208,13 +191,16 @@ export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[]
                     sizes="(max-width: 760px) 90vw, (max-width: 1400px) 56vw, 780px"
                     fetchPriority="low"
                   />
-                </div>
+                </motion.div>
                 <div className={styles.caption} data-project-caption>
                   <div>
                     <p className={styles.category}>{project.category}</p>
                     <h3>{project.title}</h3>
                   </div>
-                  <Link className={styles.details} href={`/projects/${project.slug}`}>View Details</Link>
+                  <DetailLink className={styles.details} whileHover={reduce ? undefined : { y: -2 }} whileFocus={reduce ? undefined : { y: -2 }} transition={{ duration: 0.18 }} href={`/projects/${project.slug}`} onNavigate={() => {
+                    const section = sectionRef.current;
+                    if (section) rememberProjectScroll(section);
+                  }}>View Details</DetailLink>
                 </div>
               </article>
             ))}

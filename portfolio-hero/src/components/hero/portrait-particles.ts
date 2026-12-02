@@ -50,7 +50,9 @@ export function createPortraitParticles(
   }
 
   const imageRatio = image.naturalWidth / image.naturalHeight;
-  const gridSize = reducedDensity ? 3_600 : 12_000;
+  const paintWidth = Math.min(imageBox.width, imageBox.height * imageRatio);
+  const paintHeight = paintWidth / imageRatio;
+  const gridSize = Math.max(1, Math.min(reducedDensity ? 3_600 : 12_000, paintWidth * paintHeight / 36));
   const columns = Math.max(1, Math.round(Math.sqrt(gridSize * imageRatio)));
   const rows = Math.max(1, Math.round(gridSize / columns));
   source.width = columns * 3;
@@ -65,8 +67,6 @@ export function createPortraitParticles(
     return null;
   }
 
-  const paintWidth = Math.min(imageBox.width, imageBox.height * imageRatio);
-  const paintHeight = paintWidth / imageRatio;
   const paintLeft = imageBox.x + (imageBox.width - paintWidth) / 2;
   const paintTop = imageBox.y + (imageBox.height - paintHeight) / 2;
   const spacing = paintWidth / columns;

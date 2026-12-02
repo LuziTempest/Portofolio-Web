@@ -84,12 +84,18 @@ export function orbitPose(layout: Layout, index: number, count: number, elapsed:
   const { center, radiusX, radiusY, thumbnailWidth, cardWidth } = layout;
   const orbitTime = Math.max(0, elapsed - assemblyTime(count));
   const angle = -Math.PI * 0.72 + 2 * Math.PI * (index / count + orbitTime / orbitPeriod);
-  const depth = (Math.sin(angle) + 1) / 2;
-  const destination = { x: center.x + Math.cos(angle) * radiusX, y: center.y + Math.sin(angle) * radiusY };
+  const sine = Math.sin(angle);
+  const depth = (sine + 1) / 2;
+  const destination = { x: center.x + Math.cos(angle) * radiusX, y: center.y + sine * radiusY };
   const scale = thumbnailWidth / cardWidth * (0.88 + 0.24 * depth);
   const arrival = clamp((elapsed - arrivalDelay - index * arrivalStagger) / arrivalDuration);
+  const light = 0.12 + depth * 0.15;
+  const z = 2 + Math.round(depth * 4);
+
+  if (arrival === 1) return { ...destination, scale, opacity: 1, light, emphasis: 0, z };
+
   const t = ease(arrival);
-  const direction = Math.sin(angle) > 0 ? 1 : -1;
+  const direction = sine > 0 ? 1 : -1;
   const lane = center.y + direction * radiusY * 1.35;
 
   return {
@@ -97,13 +103,16 @@ export function orbitPose(layout: Layout, index: number, count: number, elapsed:
     y: bezier(center.y + direction * radiusY * 0.33, lane, Math.abs(destination.y - center.y) < radiusY * 0.4 ? lane : destination.y, destination.y, t),
     scale: scale * mix(0.77, 1, t),
     opacity: ease(arrival * 3),
-    light: 0.12 + depth * 0.15,
+    light,
     emphasis: 0,
-    z: 2 + Math.round(depth * 4),
+    z,
   };
 }
 
 export function projectPose(layout: Layout, index: number, scene: ScrollScene, initial: ProjectPose): ProjectPose {
+  const t = scene.departure;
+  if (t === 0) return initial;
+
   const offset = Math.max(-1, Math.min(1, index - scene.position));
   const distance = Math.abs(offset);
   const focus = 1 - distance;
@@ -117,8 +126,6 @@ export function projectPose(layout: Layout, index: number, scene: ScrollScene, i
     z: 7 + index,
   };
 
-  const t = scene.departure;
-  if (t === 0) return initial;
   if (t === 1) return target;
 
   const arc = Math.sin(Math.PI * t) * Math.sign(initial.y - layout.center.y) * layout.radiusY * 0.27;

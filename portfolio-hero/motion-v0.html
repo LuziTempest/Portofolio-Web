@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio motion preview</title>
+<style>
+  @font-face { font-family: Geist; src: url('./src/assets/fonts/geist-latin.woff2'); font-weight: 100 900; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #05070f; color: #f0f5ff; font-family: Geist, sans-serif; color-scheme: dark; }
+  section { width: min(100%, 80rem); min-height: 95svh; margin: auto; padding: clamp(1.125rem, 4vw, 4rem); display: grid; align-content: center; }
+  h1, h2 { max-width: 16ch; font-size: clamp(2rem, 6vw, 6rem); font-weight: 680; line-height: 1.02; letter-spacing: -.065em; margin: 0; }
+  .gallery { position: relative; height: clamp(15rem, 58vw, 35rem); display: grid; place-items: center; overflow: clip; background: radial-gradient(ellipse, #14264b, transparent 73%); }
+  .panel { grid-area: 1 / 1; margin: 0; width: min(77%, 36rem); aspect-ratio: 3 / 2; border: 1px solid #91bfff78; border-radius: 12px; overflow: clip; box-shadow: 0 0 .5rem #4a8fff40; background: #0b1324; }
+  img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  label { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; color: #cad9f3; }
+  input { grid-column: 1 / -1; width: 100%; accent-color: #91bfff; min-height: 2.75rem; }
+  .research { border-block-start: 1px solid #91adf02b; }
+  .word { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    .played .word { animation: word-in 420ms cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--word) * 45ms); }
+    @keyframes word-in { from { opacity: .25; transform: translateY(10px); } }
+  }
+</style>
+<main>
+  <section aria-labelledby="gallery-title">
+    <h1 id="gallery-title">Activity Gallery</h1>
+    <div class="gallery">
+      <figure class="panel"><img src="./public/images/activities/hmmg-itb-benchmarking.webp" alt="Benchmarking visit at HMMG ITB"></figure>
+      <figure class="panel"><img src="./public/images/activities/krti-2026-awards.webp" alt="KRTI 2026 awards"></figure>
+      <figure class="panel"><img src="./public/images/activities/gerigi-ukm-expo-2026.webp" alt="GERIGI UKM Expo"></figure>
+    </div>
+    <label>Scrub the panel transition <output id="photo-number" for="progress">1 / 3</output><input id="progress" type="range" min="0" max="2" step="0.01" value="0"></label>
+  </section>
+  <section class="research" aria-labelledby="research-title">
+    <h2 id="research-title" aria-label="Research, teaching, and contests."><span aria-hidden="true" class="word" style="--word:0">Research,</span> <span aria-hidden="true" class="word" style="--word:1">teaching,</span> <span aria-hidden="true" class="word" style="--word:2">and</span> <span aria-hidden="true" class="word" style="--word:3">contests.</span></h2>
+  </section>
+</main>
+<script>
+  const slider = document.querySelector('#progress');
+  const panels = document.querySelectorAll('.panel');
+  function paint() {
+    const progress = slider.valueAsNumber;
+    panels.forEach((panel, index) => {
+      const distance = index - progress;
+      const side = Math.sign(distance);
+      const spread = Math.min(Math.abs(distance), 1.6);
+      panel.style.transform = `translate3d(${side * spread * 69}%, ${side * spread * -8}%, 0) scale(${1 - spread * .32})`;
+      panel.style.opacity = String(Math.max(0, 1 - spread * .36));
+      panel.style.zIndex = String(10 - Math.round(spread * 5));
+    });
+    document.querySelector('#photo-number').value = `${Math.round(progress) + 1} / 3`;
+  }
+  slider.addEventListener('input', paint);
+  paint();
+  const title = document.querySelector('#research-title');
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    title.classList.add('played');
+    observer.disconnect();
+  }, { threshold: .35 });
+  observer.observe(title);
+</script>
+</html>

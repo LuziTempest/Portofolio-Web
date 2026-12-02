@@ -332,36 +332,6 @@
     transform: translateX(0.22rem);
   }
 
-  .section[data-contact-motion] :is(.title, .center, .connect, .collaborate) {
-    transition: opacity 380ms ease-out var(--arrival-delay, 0ms), transform 420ms ease-out var(--arrival-delay, 0ms);
-  }
-
-  .connect {
-    --arrival-delay: 100ms;
-    --from-x: -0.95rem;
-  }
-
-  .center {
-    --arrival-delay: 135ms;
-    --from-y: 0.9rem;
-  }
-
-  .collaborate {
-    --arrival-delay: 170ms;
-    --from-x: 0.95rem;
-  }
-
-  .section[data-contact-motion]:not([data-contact-entered]) :is(.title, .center, .connect, .collaborate) {
-    opacity: 0;
-    transform: translate(var(--from-x, 0px), var(--from-y, 0px));
-  }
-
-  .section[data-contact-motion] :is(.center, .connect, .collaborate):focus-within {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   .section[data-contact-motion][data-contact-bounce] .slime img {
     animation: bounce 570ms ease-in-out 155ms 1;
   }

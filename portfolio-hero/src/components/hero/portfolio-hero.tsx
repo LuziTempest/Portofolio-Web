@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { HERO_INTRO_TIMING, playHeroIntro } from "./hero-intro";
 import { createPortraitParticles } from "./portrait-particles";
+import { stickyScroll } from "../scroll-motion";
 import styles from "./portfolio-hero.module.css";
 
 const TITLE = "PORTOFOLIO";
@@ -58,6 +59,8 @@ export function PortfolioHero() {
     let inView = true;
     let canvasHasPaint = false;
     let measuredParticles = false;
+    let progress = 0;
+    let scrollScene: ReturnType<typeof stickyScroll> | null = null;
     let particles: ReturnType<typeof createPortraitParticles> = null;
 
     function getParticles() {
@@ -125,9 +128,6 @@ export function PortfolioHero() {
         return;
       }
 
-      const travel = section.offsetHeight - stage.offsetHeight;
-      const progress = travel > 0 ? clamp(-section.getBoundingClientRect().top / travel) : 0;
-
       if (progress === 0 || !getParticles()) {
         portraitLayer.style.removeProperty("opacity");
         clearCanvas();
@@ -189,18 +189,25 @@ export function PortfolioHero() {
       void intro.finished.then(() => finishIntro(true), () => {});
     }
 
-    function onScroll() {
-      if (intro && window.scrollY > 1) finishIntro(true);
-      queuePaint();
+    function enableScrollScene() {
+      scrollScene = stickyScroll(section, stage, (value) => {
+        progress = value;
+        if (intro && value > 0 && window.scrollY > 1) finishIntro(true);
+        if (intro) return;
+        cancelAnimationFrame(paintFrame);
+        paint();
+      });
     }
 
     function onMotionChange() {
       if (reducedMotion.matches) {
+        scrollScene?.kill();
+        scrollScene = null;
         cancelAnimationFrame(paintFrame);
         paintFrame = 0;
         finishIntro(true);
       } else {
-        queuePaint();
+        enableScrollScene();
       }
     }
 
@@ -228,13 +235,16 @@ export function PortfolioHero() {
     let stageWidth = stage.clientWidth;
     let stageHeight = stage.clientHeight;
     const resizeObserver = new ResizeObserver(() => {
-      if (stageWidth === stage.clientWidth && stageHeight === stage.clientHeight) return;
-      stageWidth = stage.clientWidth;
-      stageHeight = stage.clientHeight;
-      if (intro) finishIntro(true);
-      clearCanvas();
-      measuredParticles = false;
-      queuePaint();
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (stageWidth !== width || stageHeight !== height) {
+        stageWidth = width;
+        stageHeight = height;
+        if (intro) finishIntro(true);
+        clearCanvas();
+        measuredParticles = false;
+        queuePaint();
+      }
     });
 
     finishRef.current = () => finishIntro(true);
@@ -243,7 +253,7 @@ export function PortfolioHero() {
     if (slimeImage.complete) showAssetFallback(slimeImage, !slimeImage.naturalWidth);
     intersectionObserver.observe(section);
     resizeObserver.observe(stage);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    if (!reducedMotion.matches) enableScrollScene();
     reducedMotion.addEventListener("change", onMotionChange);
     document.addEventListener("visibilitychange", onVisibilityChange);
     portrait.addEventListener("load", onImageLoad);
@@ -260,7 +270,7 @@ export function PortfolioHero() {
       intro?.cancel();
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      scrollScene?.kill();
       reducedMotion.removeEventListener("change", onMotionChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       portrait.removeEventListener("load", onImageLoad);

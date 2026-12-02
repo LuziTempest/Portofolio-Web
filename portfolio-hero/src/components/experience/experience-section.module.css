@@ -1,5 +1,7 @@
 .section {
   --experience-edge: clamp(1.25rem, 4.2vw, 4.5rem);
+  --experience-entry-lift: 20px;
+  --experience-watermark-distance: 72px;
   background:
     radial-gradient(ellipse min(48rem, 85vw) 28rem at 15% 4%, #18274a78, transparent 90%),
     #05070f;
@@ -78,11 +80,6 @@
   content: "";
 }
 
-.entryContent {
-  opacity: var(--entry-opacity, 1);
-  transform: translateY(var(--entry-lift, 0px));
-}
-
 .watermarkTrack {
   position: absolute;
   z-index: -1;
@@ -105,7 +102,6 @@
   opacity: 0.075;
   text-transform: uppercase;
   white-space: nowrap;
-  transform: translateY(var(--watermark-shift, 0px));
 }
 
 .entryHeader {
@@ -257,6 +253,11 @@
 }
 
 @media (max-width: 820px) {
+  .section {
+    --experience-entry-lift: 12px;
+    --experience-watermark-distance: 22px;
+  }
+
   .layout {
     grid-template-columns: minmax(0, 1fr);
     row-gap: clamp(2rem, 8vw, 4rem);
@@ -308,18 +309,50 @@
   }
 }
 
+@supports (animation-timeline: --experience-entry) and (animation-range: cover 1dvh cover 35dvh) {
+  @media (prefers-reduced-motion: no-preference) {
+    .entry {
+      view-timeline-name: --experience-entry;
+    }
+
+    .entryContent {
+      animation: experience-reveal auto cubic-bezier(0.3333, 0, 0.6667, 1) both;
+      animation-timeline: --experience-entry;
+      animation-range: cover 1dvh cover 35dvh;
+    }
+
+    .watermark {
+      animation: experience-watermark auto linear both;
+      animation-timeline: --experience-entry;
+    }
+  }
+}
+
+@keyframes experience-reveal {
+  from {
+    opacity: 0.16;
+    transform: translateY(var(--experience-entry-lift));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes experience-watermark {
+  from {
+    transform: translateY(calc(-1 * var(--experience-watermark-distance)));
+  }
+
+  to {
+    transform: translateY(var(--experience-watermark-distance));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sticky,
   .watermark {
     position: static;
-  }
-
-  .entryContent {
-    opacity: 1;
-    transform: none;
-  }
-
-  .watermark {
-    transform: none;
   }
 }

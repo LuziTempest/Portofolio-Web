@@ -29,7 +29,35 @@ button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not(.lenis) {
     scroll-behavior: smooth;
   }
+
+  ::view-transition-group(.portfolio-route) {
+    animation: none;
+  }
+
+  ::view-transition-old(.portfolio-route) {
+    animation: 220ms ease-out both route-fade-out;
+  }
+
+  ::view-transition-new(.portfolio-route) {
+    animation: 220ms ease-out both route-fade-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+@keyframes route-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes route-fade-in {
+  from { opacity: 0; }
 }

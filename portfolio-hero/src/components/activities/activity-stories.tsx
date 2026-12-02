@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { alignInitialSection } from "../section-anchor";
+import { gsap, motionPreference, ScrollTrigger, stickyScroll, wordReveal } from "../scroll-motion";
 import styles from "./activity-stories.module.css";
 
 const stories = [
@@ -49,8 +50,8 @@ const stories = [
   },
 ];
 
-const readingDistance = 1.18;
-const transitionDistance = 0.82;
+const readingDistance = 1.24;
+const transitionDistance = 0.68;
 const stride = readingDistance + transitionDistance;
 const scrollUnits = (stories.length - 1) * stride + readingDistance;
 
@@ -73,86 +74,52 @@ export function ActivityStories() {
     const track = trackRef.current!;
     const stage = stageRef.current!;
     const panels = Array.from(stage.querySelectorAll<HTMLElement>("[data-story-panel]"));
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let nearby = false;
-    let travel = 0;
-    let stickyTop = 0;
-    let lastOffset = -1;
+    const media = gsap.matchMedia();
 
-    function paint() {
-      frame = 0;
-      if (reducedMotion.matches) return;
+    media.add(motionPreference, () => {
+      section.setAttribute("data-story-motion", "");
+      const words = wordReveal(section.querySelector("#research-title"));
+      let lastIndex = -1;
+      let lastTurn = -1;
+      const scene = stickyScroll(track, stage, (progress) => {
+        const units = progress * scrollUnits;
+        const index = Math.min(panels.length - 1, Math.floor(units / stride));
+        const turn = index === panels.length - 1 ? 0 : ease((units - index * stride - readingDistance) / transitionDistance);
 
-      const offset = Math.max(0, Math.min(travel, stickyTop - track.getBoundingClientRect().top));
-      if (lastOffset === offset) return;
-      lastOffset = offset;
+        if (index === lastIndex && turn === lastTurn) return;
+        lastIndex = index;
+        lastTurn = turn;
 
-      const units = travel > 0 ? offset / travel * scrollUnits : 0;
-      const index = Math.min(panels.length - 1, Math.floor(units / stride));
-      const turn = index === panels.length - 1 ? 0 : ease((units - index * stride - readingDistance) / transitionDistance);
+        for (const [panelIndex, panel] of panels.entries()) {
+          const relative = panelIndex - index - turn;
+          const visible = Math.abs(relative) < 1;
+          panel.toggleAttribute("data-story-visible", visible);
+          if (!visible) continue;
 
-      for (const [panelIndex, panel] of panels.entries()) {
-        const relative = panelIndex - index - turn;
-        const visible = Math.abs(relative) < 1;
-        panel.toggleAttribute("data-story-visible", visible);
-        if (!visible) continue;
+          panel.style.setProperty("--story-offset", String(relative));
+          panel.style.setProperty("--copy-opacity", String(1 - ease((Math.abs(relative) - 0.18) / 0.68)));
+          panel.style.setProperty("--shadow-opacity", String(1 - Math.abs(relative)));
+        }
+      }, () => stage.style.setProperty("--story-stage-height", `${stage.offsetHeight}px`));
 
-        panel.style.setProperty("--story-offset", String(relative));
-        panel.style.setProperty("--copy-opacity", String(1 - ease((Math.abs(relative) - 0.18) / 0.68)));
-        panel.style.setProperty("--shadow-opacity", String(1 - Math.abs(relative)));
-      }
-    }
+      const reveal = ScrollTrigger.create({
+        trigger: track,
+        start: "top 64%",
+        once: true,
+        onEnter: () => words.play(),
+      });
+      const landingFrame = alignInitialSection(section);
 
-    function schedule() {
-      if (nearby && !frame && !reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(paint);
-    }
+      return () => {
+        scene.kill();
+        reveal.kill();
+        words.revert();
+        cancelAnimationFrame(landingFrame);
+        section.removeAttribute("data-story-motion");
+      };
+    });
 
-    function stop() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    }
-
-    function measure() {
-      if (reducedMotion.matches) return;
-      stage.style.setProperty("--story-stage-height", `${stage.offsetHeight}px`);
-      stickyTop = Number.parseFloat(getComputedStyle(stage).top) || 0;
-      travel = Math.max(0, track.offsetHeight - stage.offsetHeight);
-      lastOffset = -1;
-      stop();
-      paint();
-    }
-
-    function updateMode() {
-      section.toggleAttribute("data-story-motion", !reducedMotion.matches);
-      if (reducedMotion.matches) stop();
-      else measure();
-    }
-
-    const visibility = new IntersectionObserver(([entry]) => {
-      nearby = entry.isIntersecting;
-      if (nearby) schedule();
-      else stop();
-    }, { rootMargin: "160px 0px" });
-    const resize = new ResizeObserver(measure);
-    updateMode();
-    visibility.observe(stage);
-    resize.observe(stage);
-    window.addEventListener("scroll", schedule, { passive: true });
-    document.addEventListener("visibilitychange", schedule);
-    reducedMotion.addEventListener("change", updateMode);
-    const landingFrame = reducedMotion.matches ? 0 : alignInitialSection(section);
-
-    return () => {
-      stop();
-      cancelAnimationFrame(landingFrame);
-      visibility.disconnect();
-      resize.disconnect();
-      window.removeEventListener("scroll", schedule);
-      document.removeEventListener("visibilitychange", schedule);
-      reducedMotion.removeEventListener("change", updateMode);
-      section.removeAttribute("data-story-motion");
-    };
+    return () => media.revert();
   }, []);
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { alignInitialSection } from "../section-anchor";
 import styles from "./contact-section.module.css";
@@ -34,6 +35,7 @@ function ContactIcon({ icon }: { icon: Icon }) {
 }
 
 export function ContactSection() {
+  const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const slimeRef = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -43,21 +45,17 @@ export function ContactSection() {
     const section = sectionRef.current!;
     const slime = slimeRef.current!;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const isSlime = entry.target === slime;
-        if (!entry.isIntersecting || (isSlime && entry.intersectionRatio < 0.18)) continue;
-        section.setAttribute(isSlime ? "data-contact-bounce" : "data-contact-entered", "");
-        observer.unobserve(entry.target);
-      }
-    }, { threshold: [0, 0.18] });
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.18) return;
+      section.setAttribute("data-contact-bounce", "");
+      observer.disconnect();
+    }, { threshold: 0.18 });
 
     function applyMotion() {
       section.toggleAttribute("data-contact-motion", !reducedMotion.matches);
     }
 
     applyMotion();
-    observer.observe(section);
     observer.observe(slime);
     reducedMotion.addEventListener("change", applyMotion);
     const landingFrame = reducedMotion.matches ? 0 : alignInitialSection(section);
@@ -145,7 +143,7 @@ export function ContactSection() {
                   <div className={styles.field} key={name}>
                     <label htmlFor={attributes.id}>{label}</label>
                     {name === "message" ? (
-                      <textarea {...attributes} rows={5} />
+                      <textarea {...attributes} rows={5} data-lenis-prevent />
                     ) : (
                       <input {...attributes} type={name === "email" ? "email" : "text"} />
                     )}
@@ -163,9 +161,12 @@ export function ContactSection() {
           <div className={styles.connect}>
             <h3>Let’s Connect</h3>
             <ul className={styles.socialList}>
-              {contacts.map(({ platform, account, href, icon }) => (
-                <li key={platform}>
-                  <a
+              {contacts.map(({ platform, account, href, icon }, index) => (
+                <motion.li key={platform} initial={false} whileInView={reduce ? undefined : { opacity: [0.8, 1], y: [6, 0] }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.36, delay: index * 0.06, ease: "easeOut" }}>
+                  <motion.a
+                    whileHover={reduce ? undefined : { y: -2, borderColor: "#91bfff" }}
+                    whileFocus={reduce ? undefined : { y: -2, borderColor: "#91bfff" }}
+                    transition={{ duration: 0.18 }}
                     href={href}
                     className={styles.social}
                     draggable={false}
@@ -178,8 +179,8 @@ export function ContactSection() {
                       <span className={styles.account}>{account}</span>
                     </span>
                     <span className={styles.arrow}><ContactIcon icon="arrow" /></span>
-                  </a>
-                </li>
+                  </motion.a>
+                </motion.li>
               ))}
             </ul>
           </div>

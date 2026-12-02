@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useLayoutEffect, useRef } from "react";
+import { gsap, motionPreference, stickyScroll, wordReveal } from "../scroll-motion";
 import styles from "./about-section.module.css";
 
 const PROFILE = {
@@ -32,89 +33,43 @@ export function AboutSection() {
     const stage = stageRef.current!;
     const panel = panelRef.current!;
     const content = contentRef.current!;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const media = gsap.matchMedia();
 
-    let frame = 0;
-    let inView = true;
-    let lastProgress = -1;
+    media.add(motionPreference, () => {
+      section.setAttribute("data-about-motion", "");
+      const words = wordReveal(content.querySelector("[data-about-statement]"));
 
-    function paintProgress() {
-      frame = 0;
-      if (reducedMotion.matches || !inView) return;
+      const trigger = stickyScroll(section, stage, (progress) => {
+        const expansion = easeProgress(progress / 0.64);
+        const reveal = easeProgress((progress - 0.42) / 0.24);
+        stage.style.setProperty("--about-expansion", String(expansion));
+        stage.style.setProperty("--about-reveal", String(reveal));
+        const hidden = reveal < 0.95;
+        if (hidden && content.contains(document.activeElement)) titleRef.current?.focus({ preventScroll: true });
+        content.inert = hidden;
+        if (progress >= 0.54 && progress < 1) words.play();
+      }, () => {
+        const width = panel.offsetWidth;
+        const height = panel.offsetHeight;
+        const compact = stage.clientWidth <= 700;
+        const restingWidth = Math.min(width * (compact ? 0.87 : 0.72), 560);
+        const restingHeight = Math.min(height * 0.63, compact ? 146 : 198);
+        stage.style.setProperty("--about-inline-gap", `${(width - restingWidth) / 2}px`);
+        stage.style.setProperty("--about-block-gap", `${(height - restingHeight) / 2}px`);
+        stage.style.setProperty("--about-resting-x", String(restingWidth / width));
+        stage.style.setProperty("--about-resting-y", String(restingHeight / height));
+        stage.style.setProperty("--about-stage-height", `${stage.offsetHeight}px`);
+      });
 
-      const scrollRoom = section.offsetHeight - stage.offsetHeight;
-      const tallStageOffset = Math.max(0, stage.offsetHeight - window.innerHeight);
-      const scrolled = -section.getBoundingClientRect().top - tallStageOffset;
-      const progress = scrollRoom > 0 ? clampProgress(scrolled / scrollRoom) : 1;
-      if (progress === lastProgress) return;
-
-      const expansion = easeProgress(progress / 0.64);
-      const reveal = easeProgress((progress - 0.42) / 0.24);
-      stage.style.setProperty("--about-expansion", String(expansion));
-      stage.style.setProperty("--about-reveal", String(reveal));
-      const hidden = reveal < 0.95;
-      if (hidden && content.contains(document.activeElement)) {
-        titleRef.current?.focus({ preventScroll: true });
-      }
-      content.inert = hidden;
-      lastProgress = progress;
-    }
-
-    function queuePaint() {
-      if (!frame && inView && !reducedMotion.matches) {
-        frame = requestAnimationFrame(paintProgress);
-      }
-    }
-
-    function measurePanel() {
-      if (reducedMotion.matches) return;
-
-      cancelAnimationFrame(frame);
-      const panelWidth = panel.offsetWidth;
-      const panelHeight = panel.offsetHeight;
-      const compact = stage.clientWidth <= 700;
-      const restingWidth = Math.min(panelWidth * (compact ? 0.87 : 0.72), 560);
-      const restingHeight = Math.min(panelHeight * 0.63, compact ? 146 : 198);
-      stage.style.setProperty("--about-inline-gap", `${(panelWidth - restingWidth) / 2}px`);
-      stage.style.setProperty("--about-block-gap", `${(panelHeight - restingHeight) / 2}px`);
-      stage.style.setProperty("--about-stage-height", `${stage.offsetHeight}px`);
-      lastProgress = -1;
-      paintProgress();
-    }
-
-    function applyMotionPreference() {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      section.toggleAttribute("data-about-motion", !reducedMotion.matches);
-      if (reducedMotion.matches) {
+      return () => {
+        trigger.kill();
+        words.revert();
+        section.removeAttribute("data-about-motion");
         content.inert = false;
-      } else {
-        measurePanel();
-      }
-    }
-
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      if (inView) queuePaint();
+      };
     });
-    const resizeObserver = new ResizeObserver(measurePanel);
 
-    applyMotionPreference();
-    intersectionObserver.observe(section);
-    resizeObserver.observe(panel);
-    resizeObserver.observe(stage);
-    window.addEventListener("scroll", queuePaint, { passive: true });
-    reducedMotion.addEventListener("change", applyMotionPreference);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      intersectionObserver.disconnect();
-      resizeObserver.disconnect();
-      window.removeEventListener("scroll", queuePaint);
-      reducedMotion.removeEventListener("change", applyMotionPreference);
-      section.removeAttribute("data-about-motion");
-      content.inert = false;
-    };
+    return () => media.revert();
   }, []);
 
   return (
@@ -139,7 +94,7 @@ export function AboutSection() {
 
           <div ref={contentRef} className={styles.contentClip} data-about-content>
             <div className={styles.content}>
-              <p className={styles.statement}>Turning Visionary Ideas into Fast, Distinctive Digital Experiences</p>
+              <p className={styles.statement} data-about-statement>Turning Visionary Ideas into Fast, Distinctive Digital Experiences</p>
 
               <p className={styles.location}>
                 <span>Based in {PROFILE.location}</span>

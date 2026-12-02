@@ -104,7 +104,10 @@
 }
 
 .section[data-about-motion] .panelSurface {
-  inset: var(--visible-block-gap) var(--visible-inline-gap);
+  transform: scale(
+    calc(var(--about-resting-x, 1) + (1 - var(--about-resting-x, 1)) * var(--about-expansion)),
+    calc(var(--about-resting-y, 1) + (1 - var(--about-resting-y, 1)) * var(--about-expansion))
+  );
 }
 
 .section[data-about-motion] .title {
@@ -164,7 +167,7 @@
   font-weight: 600;
   line-height: 1.035;
   letter-spacing: -0.05em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .location {
