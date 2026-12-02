@@ -23,7 +23,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && scrollY < 2) {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={geist.variable} suppressHydrationWarning>
+    <html lang="en" className={geist.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: prepareIntro }} />
         {children}

@@ -1,0 +1,7 @@
+@media (prefers-reduced-motion: no-preference) {
+  .homepage > :global(#about) {
+    position: relative;
+    z-index: 1;
+    margin-block-start: calc(-1 * clamp(3.5rem, 10svh, 7rem));
+  }
+}

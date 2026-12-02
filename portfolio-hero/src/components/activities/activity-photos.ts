@@ -1,0 +1,92 @@
+export const activityPhotos = [
+  {
+    file: "hmmg-itb-benchmarking.webp",
+    caption: "Benchmarking with HMMG ITB",
+    alt: "Participants in yellow jackets posing at ITB",
+    position: "50% 80%",
+  },
+  {
+    file: "krti-2026-awards.webp",
+    caption: "KRTI 2026 Final Awards",
+    alt: "Team members posing together at the KRTI 2026 awards ceremony",
+    position: "53% 50%",
+  },
+  {
+    file: "gerigi-ukm-expo-2026.webp",
+    caption: "Gerigi × UKM Expo 2026 Exhibition",
+    alt: "Team members carrying aircraft models at the outdoor exhibition",
+    position: "53% 50%",
+  },
+  {
+    file: "programming-lab-session.webp",
+    caption: "Supervising a Lab Session",
+    alt: "Students working on laptops during a lab session",
+    position: "54% 75%",
+  },
+  {
+    file: "krti-2026-field-duty.webp",
+    caption: "On Duty at KRTI 2026",
+    alt: "An operator in safety gear using a laptop at the KRTI field site",
+    position: "57% 48%",
+  },
+  {
+    file: "krti-2026-on-site.webp",
+    caption: "Field Duty at KRTI 2026",
+    alt: "An operator in a helmet and orange vest at the KRTI field site",
+    position: "70% 45%",
+  },
+  {
+    file: "bayucaraka-internship-final-projects.webp",
+    caption: "Testing Bayucaraka Internship Final Projects",
+    alt: "Bayucaraka internship participants during a final project session",
+    position: "55% 58%",
+  },
+  {
+    file: "tmmin-company-visit.webp",
+    caption: "Company Visit to TMMIN",
+    alt: "Visitors in blue jackets posing together at TMMIN",
+    position: "52% 82%",
+  },
+  {
+    file: "staff-development.webp",
+    caption: "Staff Development Session",
+    alt: "Staff members gathered for a group photo in an auditorium",
+    position: "51% 73%",
+  },
+  {
+    file: "team-succession-briefing.webp",
+    caption: "Team Succession Briefing",
+    alt: "Participants gathered outside a building after the briefing",
+    position: "51% 89%",
+  },
+  {
+    file: "laboratory-welcome-party.webp",
+    caption: "Laboratory Welcome Party",
+    alt: "Lab members posing at the Algorithms and Programming Laboratory",
+    position: "54% 55%",
+  },
+  {
+    file: "laboratory-badminton.webp",
+    caption: "Badminton with Lab Friends",
+    alt: "Friends from the lab gathered on an indoor badminton court",
+    position: "50% 80%",
+  },
+  {
+    file: "fun-run-5k.webp",
+    caption: "5K Fun Run",
+    alt: "A runner on a tree-lined path during the fun run",
+    position: "49% 46%",
+  },
+  {
+    file: "team-support.webp",
+    caption: "Cheering on the Team",
+    alt: "Supporters holding flags in an indoor venue",
+    position: "52% 72%",
+  },
+  {
+    file: "team-support-night.webp",
+    caption: "Cheering on the Team at Night",
+    alt: "Supporters posing beside flags after dark",
+    position: "61% 54%",
+  },
+];

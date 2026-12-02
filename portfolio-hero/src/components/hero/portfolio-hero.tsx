@@ -38,7 +38,6 @@ export function PortfolioHero() {
   const headerRef = useRef<HTMLElement>(null);
   const subtitleRef = useRef<HTMLParagraphElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
-  const scrollButtonRef = useRef<HTMLButtonElement>(null);
   const finishRef = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
@@ -49,7 +48,6 @@ export function PortfolioHero() {
     const portraitLayer = portrait.parentElement!;
     const slimeImage = slimeRef.current!.querySelector("img")!;
     const heading = headingRef.current!;
-    const scrollButton = scrollButtonRef.current!;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let intro: ReturnType<typeof playHeroIntro> | null = null;
@@ -129,7 +127,6 @@ export function PortfolioHero() {
 
       const travel = section.offsetHeight - stage.offsetHeight;
       const progress = travel > 0 ? clamp(-section.getBoundingClientRect().top / travel) : 0;
-      scrollButton.dataset.returning = String(progress >= 0.75);
 
       if (progress === 0 || !getParticles()) {
         portraitLayer.style.removeProperty("opacity");
@@ -158,7 +155,6 @@ export function PortfolioHero() {
       delete document.documentElement.dataset.heroBoot;
       delete stage.dataset.intro;
       portraitLayer.style.removeProperty("opacity");
-      stage.dataset.ready = "true";
       clearCanvas();
       queuePaint();
 
@@ -271,17 +267,6 @@ export function PortfolioHero() {
     };
   }, []);
 
-  function moveToScrollEdge() {
-    const section = sectionRef.current;
-    const stage = stageRef.current;
-    if (!section || !stage) return;
-
-    const returning = scrollButtonRef.current?.dataset.returning === "true";
-    const start = section.getBoundingClientRect().top + window.scrollY;
-    const distance = returning ? 0 : section.offsetHeight - stage.offsetHeight;
-    window.scrollTo({ top: start + distance, behavior: "smooth" });
-  }
-
   return (
     <section ref={sectionRef} className={styles.hero} aria-labelledby="hero-title" data-hero>
       <div ref={stageRef} className={styles.stage} data-hero-stage>
@@ -338,11 +323,10 @@ export function PortfolioHero() {
         <button ref={skipRef} type="button" className={styles.skip} onClick={() => finishRef.current?.()}>
           Skip intro <span aria-hidden="true">→</span>
         </button>
-        <button ref={scrollButtonRef} type="button" className={styles.scrollButton} onClick={moveToScrollEdge}>
-          <span className={styles.scrollForward}>Scroll to explore</span>
-          <span className={styles.scrollBack}>Back to top</span>
+        <a className={styles.scrollLink} href="#about">
+          Scroll to explore
           <span className={styles.scrollArrow} aria-hidden="true" />
-        </button>
+        </a>
       </div>
     </section>
   );

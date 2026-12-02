@@ -27,3 +27,9 @@ button {
   outline: 2px solid #a9cdff;
   outline-offset: 5px;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

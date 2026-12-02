@@ -309,7 +309,7 @@
 }
 
 .skip,
-.scrollButton {
+.scrollLink {
   position: absolute;
   z-index: 7;
   align-items: center;
@@ -340,8 +340,8 @@
   color: #9bc4ff;
 }
 
-.scrollButton {
-  display: none;
+.scrollLink {
+  display: flex;
   flex-direction: column;
   gap: 0.55rem;
   left: 50%;
@@ -356,10 +356,11 @@
   font-weight: 540;
   letter-spacing: 0.15em;
   text-transform: uppercase;
+  text-decoration: none;
   white-space: nowrap;
 }
 
-.scrollButton:hover {
+.scrollLink:hover {
   color: #eef4ff;
 }
 
@@ -371,20 +372,11 @@
   transform: rotate(45deg);
 }
 
-.scrollBack,
-.scrollButton[data-returning="true"] .scrollForward {
+.stage[data-intro] .scrollLink,
+:global(html[data-hero-boot]) .scrollLink {
   display: none;
 }
 
-.scrollButton[data-returning="true"] .scrollBack {
-  display: inline;
-}
-
-.scrollButton[data-returning="true"] .scrollArrow {
-  transform: rotate(225deg);
-}
-
-.stage[data-ready] .scrollButton,
 .stage[data-intro] .skip,
 :global(html[data-hero-boot]) .skip {
   display: flex;
@@ -467,7 +459,6 @@
     position: relative;
   }
 
-  .stage[data-ready] .scrollButton,
   .stage[data-intro] .skip,
   :global(html[data-hero-boot]) .skip,
   .canvas {
