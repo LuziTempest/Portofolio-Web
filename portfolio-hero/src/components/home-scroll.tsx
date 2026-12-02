@@ -2,13 +2,33 @@
 
 import Lenis from "lenis";
 import { useEffect } from "react";
-import { gsap, motionPreference, ScrollTrigger } from "./scroll-motion";
+import { gsap, motionPreference, ScrollTrigger, wordReveal } from "./scroll-motion";
+import { alignInitialSection } from "./section-anchor";
 
 export function HomeScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.refresh(true);
+    const research = document.getElementById("research");
+    const landingFrame = research ? alignInitialSection(research) : 0;
     const media = gsap.matchMedia();
+
+    if (research) {
+      media.add(motionPreference, () => {
+        const words = wordReveal(research.querySelector("#research-title"));
+        const reveal = ScrollTrigger.create({
+          trigger: research,
+          start: "top 64%",
+          once: true,
+          onEnter: words.play,
+        });
+
+        return () => {
+          reveal.kill();
+          words.revert();
+        };
+      });
+    }
 
     media.add(`${motionPreference} and (any-pointer: fine)`, () => {
       const lenis = new Lenis({
@@ -33,7 +53,10 @@ export function HomeScroll() {
       };
     });
 
-    return () => media.revert();
+    return () => {
+      cancelAnimationFrame(landingFrame);
+      media.revert();
+    };
   }, []);
 
   return null;

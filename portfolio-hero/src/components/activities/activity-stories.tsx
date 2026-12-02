@@ -1,9 +1,5 @@
-"use client";
-
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
-import { alignInitialSection } from "../section-anchor";
-import { gsap, motionPreference, ScrollTrigger, stickyScroll, wordReveal } from "../scroll-motion";
-import styles from "./activity-stories.module.css";
+import type { CSSProperties } from "react";
+import researchStyles from "./activity-stories.module.css";
 
 const stories = [
   {
@@ -50,98 +46,44 @@ const stories = [
   },
 ];
 
-const readingDistance = 1.24;
-const transitionDistance = 0.68;
+const readingDistance = 1.3;
+const transitionDistance = readingDistance / 2;
 const stride = readingDistance + transitionDistance;
 const scrollUnits = (stories.length - 1) * stride + readingDistance;
+const trackStyle: CSSProperties & { "--story-units": number } = { "--story-units": scrollUnits };
 
-function clamp(value: number) {
-  return Math.max(0, Math.min(1, value));
-}
-
-function ease(value: number) {
-  const t = clamp(value);
-  return t * t * (3 - 2 * t);
+function panelRange(index: number) {
+  const lastPanel = index === stories.length - 1;
+  const start = index === 0 ? readingDistance : index * stride - transitionDistance;
+  const end = lastPanel ? index * stride : (index + 1) * stride;
+  const range: CSSProperties & { "--story-start": string; "--story-end": string } = {
+    "--story-start": `${100 * start / scrollUnits}%`,
+    "--story-end": `${100 * end / scrollUnits}%`,
+  };
+  return range;
 }
 
 export function ActivityStories() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const section = sectionRef.current!;
-    const track = trackRef.current!;
-    const stage = stageRef.current!;
-    const panels = Array.from(stage.querySelectorAll<HTMLElement>("[data-story-panel]"));
-    const media = gsap.matchMedia();
-
-    media.add(motionPreference, () => {
-      section.setAttribute("data-story-motion", "");
-      const words = wordReveal(section.querySelector("#research-title"));
-      let lastIndex = -1;
-      let lastTurn = -1;
-      const scene = stickyScroll(track, stage, (progress) => {
-        const units = progress * scrollUnits;
-        const index = Math.min(panels.length - 1, Math.floor(units / stride));
-        const turn = index === panels.length - 1 ? 0 : ease((units - index * stride - readingDistance) / transitionDistance);
-
-        if (index === lastIndex && turn === lastTurn) return;
-        lastIndex = index;
-        lastTurn = turn;
-
-        for (const [panelIndex, panel] of panels.entries()) {
-          const relative = panelIndex - index - turn;
-          const visible = Math.abs(relative) < 1;
-          panel.toggleAttribute("data-story-visible", visible);
-          if (!visible) continue;
-
-          panel.style.setProperty("--story-offset", String(relative));
-          panel.style.setProperty("--copy-opacity", String(1 - ease((Math.abs(relative) - 0.18) / 0.68)));
-          panel.style.setProperty("--shadow-opacity", String(1 - Math.abs(relative)));
-        }
-      }, () => stage.style.setProperty("--story-stage-height", `${stage.offsetHeight}px`));
-
-      const reveal = ScrollTrigger.create({
-        trigger: track,
-        start: "top 64%",
-        once: true,
-        onEnter: () => words.play(),
-      });
-      const landingFrame = alignInitialSection(section);
-
-      return () => {
-        scene.kill();
-        reveal.kill();
-        words.revert();
-        cancelAnimationFrame(landingFrame);
-        section.removeAttribute("data-story-motion");
-      };
-    });
-
-    return () => media.revert();
-  }, []);
-
   return (
-    <section id="research" ref={sectionRef} className={styles.section} aria-labelledby="research-title">
-      <div ref={trackRef} className={styles.track} data-story-track style={{ "--story-units": scrollUnits } as CSSProperties}>
-        <div ref={stageRef} className={styles.stage} data-story-stage>
+    <section id="research" className={researchStyles.section} aria-labelledby="research-title">
+      <div className={researchStyles.track} data-story-track style={trackStyle}>
+        <div className={researchStyles.stage} data-story-stage>
           {stories.map(({ category, title, description, shadows }, index) => (
-            <div className={styles.panel} data-story-panel={index} key={title}>
-              <span className={`${styles.shadow} ${styles.upper}`} data-story-upper aria-hidden="true">{shadows[0]}</span>
-              <span className={`${styles.shadow} ${styles.lower}`} data-story-lower aria-hidden="true">{shadows[1]}</span>
-              <div className={styles.copy} data-story-copy>
+            <article className={researchStyles.panel} data-story-panel={index} key={title} style={panelRange(index)}>
+              <span className={`${researchStyles.shadow} ${researchStyles.upper}`} data-story-upper aria-hidden="true">{shadows[0]}</span>
+              <span className={`${researchStyles.shadow} ${researchStyles.lower}`} data-story-lower aria-hidden="true">{shadows[1]}</span>
+              <div className={researchStyles.copy} data-story-copy>
                 {category ? (
                   <>
-                    <p className={styles.category}>{category}</p>
+                    <p className={researchStyles.category}>{category}</p>
                     <h3>{title}</h3>
                   </>
                 ) : (
                   <h2 id="research-title">{title}</h2>
                 )}
-                <p className={styles.description}>{description}</p>
+                <p className={researchStyles.description}>{description}</p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>

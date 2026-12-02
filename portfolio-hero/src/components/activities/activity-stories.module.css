@@ -64,89 +64,144 @@
   display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .section[data-story-motion] {
-    --story-unit-height: clamp(10rem, 29svh, 18rem);
-    --copy-distance: min(78vw, 69rem);
-    --upper-distance: min(25vw, 23rem);
-    --lower-distance: min(35vw, 32rem);
-    padding-block-end: clamp(3rem, 8svh, 5rem);
+@supports (animation-timeline: --research-story) and (animation-range: contain 0% contain 100%) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
+    .section {
+      --story-unit-height: clamp(10rem, 29svh, 18rem);
+      --story-travel: clamp(1.25rem, 3.5vw, 3rem);
+      padding-block-end: clamp(3rem, 8svh, 5rem);
+    }
+
+    .track {
+      view-timeline-name: --research-story;
+      view-timeline-inset: 0 max(0px, 100dvh - 100svh);
+    }
+
+    .track::after {
+      display: block;
+      block-size: calc(var(--story-units) * var(--story-unit-height));
+      content: "";
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      display: grid;
+      block-size: 100svh;
+      isolation: isolate;
+      overflow: clip;
+      overflow-anchor: none;
+    }
+
+    .panel {
+      grid-area: 1 / 1;
+      display: grid;
+      align-content: center;
+      min-inline-size: 0;
+      padding-block: clamp(3.5rem, 10svh, 7rem);
+      overflow: visible;
+      opacity: 0;
+      animation: passage auto linear both;
+      animation-timeline: --research-story;
+      animation-range: contain var(--story-start) contain var(--story-end);
+    }
+
+    .panel + .panel {
+      border-block-start: 0;
+    }
+
+    .panel:first-child {
+      opacity: 1;
+      animation-name: depart;
+    }
+
+    .panel:last-child {
+      animation-name: arrive;
+    }
+
+    .shadow {
+      position: absolute;
+      left: var(--gutter);
+      display: block;
+      color: #9dc3ff;
+      font-size: clamp(3.25rem, 10.75vw, 11rem);
+      font-weight: 760;
+      letter-spacing: -0.067em;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .upper {
+      top: clamp(1.75rem, 7svh, 5.25rem);
+      opacity: 0.093;
+    }
+
+    .lower {
+      bottom: clamp(1.5rem, 6svh, 4.5rem);
+      left: max(var(--gutter), 15vw);
+      color: #6daaff;
+      opacity: 0.08;
+    }
   }
 
-  .section[data-story-motion] .track::after {
-    display: block;
-    block-size: calc(var(--story-units) * var(--story-unit-height));
-    content: "";
-  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 32rem) and (max-width: 700px) {
+    .section {
+      --story-unit-height: clamp(9rem, 24svh, 14rem);
+      --story-travel: clamp(0.875rem, 5vw, 1.5rem);
+    }
 
-  .section[data-story-motion] .stage {
-    position: sticky;
-    top: min(0px, calc(100svh - var(--story-stage-height, 100svh)));
-    display: grid;
-    min-block-size: 100svh;
-    isolation: isolate;
-    overflow: clip;
-    overflow-anchor: none;
-  }
-
-  .section[data-story-motion] .panel {
-    grid-area: 1 / 1;
-    display: grid;
-    align-content: center;
-    min-inline-size: 0;
-    padding-block: clamp(4.5rem, 13svh, 8rem);
-    overflow: visible;
-    border: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .section[data-story-motion] .panel[data-story-visible] {
-    opacity: 1;
-  }
-
-  .section[data-story-motion] .copy {
-    transform: translate3d(calc(var(--story-offset, 0) * var(--copy-distance)), 0, 0);
-    opacity: var(--copy-opacity, 1);
-  }
-
-  .section[data-story-motion] .shadow {
-    position: absolute;
-    left: var(--gutter);
-    display: block;
-    color: #9dc3ff;
-    font-size: clamp(3.25rem, 10.75vw, 11rem);
-    font-weight: 760;
-    letter-spacing: -0.067em;
-    line-height: 1;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .section[data-story-motion] .upper {
-    top: clamp(1.75rem, 7svh, 5.25rem);
-    opacity: calc(0.093 * var(--shadow-opacity, 1));
-    transform: translate3d(calc(var(--story-offset, 0) * var(--upper-distance)), 0, 0);
-  }
-
-  .section[data-story-motion] .lower {
-    bottom: clamp(1.5rem, 6svh, 4.5rem);
-    left: max(var(--gutter), 15vw);
-    color: #6daaff;
-    opacity: calc(0.08 * var(--shadow-opacity, 1));
-    transform: translate3d(calc(-1 * var(--story-offset, 0) * var(--lower-distance)), 0, 0);
+    .shadow {
+      font-size: clamp(2.5rem, 10vw, 4.8rem);
+    }
   }
 }
 
-@media (max-width: 700px) {
-  .section[data-story-motion] {
-    --story-unit-height: clamp(9rem, 24svh, 14rem);
-    --copy-distance: 78vw;
-    --upper-distance: 19vw;
-    --lower-distance: 24vw;
+/* The reading interval is twice a transition, so each fade occupies one quarter of a middle panel. */
+@keyframes passage {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--story-travel));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.93, 1);
   }
 
-  .section[data-story-motion] .shadow {
-    font-size: clamp(2.5rem, 10vw, 4.8rem);
+  25%, 75% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  75% {
+    animation-timing-function: cubic-bezier(0.36, 0, 0.65, 1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--story-travel)));
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--story-travel));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.93, 1);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes depart {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.36, 0, 0.65, 1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--story-travel)));
   }
 }

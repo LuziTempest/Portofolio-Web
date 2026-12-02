@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HERO_INTRO_TIMING, playHeroIntro } from "./hero-intro";
 import { createPortraitParticles } from "./portrait-particles";
 import { stickyScroll } from "../scroll-motion";
@@ -27,6 +27,26 @@ function showAssetFallback(image: HTMLImageElement, missing: boolean) {
 }
 
 export function PortfolioHero() {
+  const [canFullscreen, setCanFullscreen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  useEffect(() => {
+    setCanFullscreen(document.fullscreenEnabled);
+    const syncFullscreen = () => setFullscreen(Boolean(document.fullscreenElement));
+    syncFullscreen();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      setFullscreen(Boolean(document.fullscreenElement));
+    }
+  }
+
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -288,10 +308,19 @@ export function PortfolioHero() {
             <span className={styles.mark} aria-hidden="true" />
             Zulkarnaen Ramdhani
           </p>
-          <span className={styles.dashboard}>
-            <span className={styles.dashboardIcon} aria-hidden="true" />
-            Dashboard
-          </span>
+          {canFullscreen && (
+            <button
+              type="button"
+              className={styles.fullscreen}
+              aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              title={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              onClick={toggleFullscreen}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={fullscreen ? "M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6" : "M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"} />
+              </svg>
+            </button>
+          )}
         </header>
 
         <div className={styles.portrait} data-hero-portrait>
