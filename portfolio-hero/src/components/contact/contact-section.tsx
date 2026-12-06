@@ -1,7 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { alignInitialSection } from "../section-anchor";
 import { SLIME_IMAGE } from "../slime-image";
 import styles from "./contact-section.module.css";
@@ -35,9 +34,9 @@ function ContactIcon({ icon }: { icon: Icon }) {
 }
 
 export function ContactSection() {
-  const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const slimeRef = useRef<HTMLDivElement>(null);
+  const socialListRef = useRef<HTMLUListElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [draftRequested, setDraftRequested] = useState(false);
 
@@ -50,6 +49,14 @@ export function ContactSection() {
       section.setAttribute("data-contact-bounce", "");
       observer.disconnect();
     }, { threshold: 0.18 });
+    // Each contact card plays its entrance once, when 30% of it is in view.
+    const socialObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute("data-in-view", "");
+        socialObserver.unobserve(entry.target);
+      }
+    }, { threshold: 0.3 });
 
     function applyMotion() {
       section.toggleAttribute("data-contact-motion", !reducedMotion.matches);
@@ -57,11 +64,13 @@ export function ContactSection() {
 
     applyMotion();
     observer.observe(slime);
+    for (const item of socialListRef.current!.children) socialObserver.observe(item);
     reducedMotion.addEventListener("change", applyMotion);
     const landingFrame = reducedMotion.matches ? 0 : alignInitialSection(section);
 
     return () => {
       observer.disconnect();
+      socialObserver.disconnect();
       reducedMotion.removeEventListener("change", applyMotion);
       cancelAnimationFrame(landingFrame);
       section.removeAttribute("data-contact-motion");
@@ -169,13 +178,10 @@ export function ContactSection() {
 
           <div className={styles.connect}>
             <h3>Let’s Connect</h3>
-            <ul className={styles.socialList}>
+            <ul ref={socialListRef} className={styles.socialList}>
               {contacts.map(({ platform, account, href, icon }, index) => (
-                <motion.li key={platform} initial={false} whileInView={reduce ? undefined : { opacity: [0.8, 1], y: [6, 0] }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.36, delay: index * 0.06, ease: "easeOut" }}>
-                  <motion.a
-                    whileHover={reduce ? undefined : { y: -2, borderColor: "#91bfff" }}
-                    whileFocus={reduce ? undefined : { y: -2, borderColor: "#91bfff" }}
-                    transition={{ duration: 0.18 }}
+                <li key={platform} style={{ "--social-index": index } as CSSProperties}>
+                  <a
                     href={href}
                     className={styles.social}
                     draggable={false}
@@ -188,8 +194,8 @@ export function ContactSection() {
                       <span className={styles.account}>{account}</span>
                     </span>
                     <span className={styles.arrow}><ContactIcon icon="arrow" /></span>
-                  </motion.a>
-                </motion.li>
+                  </a>
+                </li>
               ))}
             </ul>
           </div>

@@ -237,7 +237,7 @@
 }
 
 .social:is(:hover, :focus-visible) {
-  border-color: #8fc0ff;
+  border-color: var(--color-accent);
   box-shadow: 0 0 0.85rem color-mix(in srgb, var(--color-accent-strong) 23.9%, transparent);
 }
 
@@ -329,6 +329,24 @@
 @media (prefers-reduced-motion: no-preference) {
   .arrow {
     transition: transform 180ms ease-out;
+  }
+
+  .social {
+    transition:
+      transform var(--duration-hover) var(--ease-out),
+      border-color var(--duration-hover) var(--ease-out);
+  }
+
+  .social:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+  }
+
+  .section[data-contact-motion] .socialList > li[data-in-view] {
+    animation: social-in 360ms ease-out calc(var(--social-index, 0) * 60ms);
+  }
+
+  @keyframes social-in {
+    from { opacity: 0.8; transform: translateY(6px); }
   }
 
   .social:is(:hover, :focus-visible) .arrow {

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { alignInitialSection, savedProjectsOffset } from "../section-anchor";
 import type { Project } from "./project-data";
@@ -17,8 +16,6 @@ import {
 } from "./project-motion";
 import { gsap, motionPreference, stickyScroll } from "../scroll-motion";
 import styles from "./project-showcase.module.css";
-
-const DetailLink = motion.create(Link);
 
 type ProjectCard = Pick<Project, "slug" | "title" | "category" | "cover">;
 
@@ -45,7 +42,6 @@ export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[]
   const stageRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const count = projects.length;
-  const reduce = useReducedMotion();
 
   useLayoutEffect(() => {
     const section = sectionRef.current!;
@@ -183,7 +179,7 @@ export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[]
           <div className={styles.cards}>
             {projects.map((project) => (
               <article className={styles.card} data-project-card={project.slug} key={project.slug}>
-                <motion.div className={styles.cover} whileHover={reduce ? undefined : { scale: 1.012 }} transition={{ duration: 0.2 }}>
+                <div className={styles.cover}>
                   <Image
                     src={project.cover.src}
                     alt={project.cover.alt}
@@ -191,16 +187,16 @@ export function ProjectShowcase({ projects }: { projects: readonly ProjectCard[]
                     sizes="(max-width: 760px) 90vw, (max-width: 1400px) 56vw, 780px"
                     fetchPriority="low"
                   />
-                </motion.div>
+                </div>
                 <div className={styles.caption} data-project-caption>
                   <div>
                     <p className={styles.category}>{project.category}</p>
                     <h3>{project.title}</h3>
                   </div>
-                  <DetailLink className={styles.details} whileHover={reduce ? undefined : { y: -2 }} whileFocus={reduce ? undefined : { y: -2 }} transition={{ duration: 0.18 }} href={`/projects/${project.slug}`} onNavigate={() => {
+                  <Link className={styles.details} href={`/projects/${project.slug}`} onNavigate={() => {
                     const section = sectionRef.current;
                     if (section) rememberProjectScroll(section);
-                  }}>View Details</DetailLink>
+                  }}>View Details</Link>
                 </div>
               </article>
             ))}

@@ -98,6 +98,19 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .cover,
+  .details {
+    transition: transform var(--duration-hover) var(--ease-out);
+  }
+
+  .cover:hover {
+    transform: scale(1.012);
+  }
+
+  .details:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+  }
+
   .section[data-project-motion] {
     --project-pace: clamp(12rem, 33svh, 22rem);
     padding-block-end: clamp(3rem, 8svh, 5rem);
