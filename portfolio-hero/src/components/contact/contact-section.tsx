@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { alignInitialSection } from "../section-anchor";
+import { SLIME_IMAGE } from "../slime-image";
 import styles from "./contact-section.module.css";
 
 const publicEmail = "luzinaen@gmail.com";
@@ -112,7 +112,16 @@ export function ContactSection() {
         <div className={styles.layout}>
           <div className={styles.center}>
             <div ref={slimeRef} className={styles.slime} aria-hidden="true">
-              <Image src="/images/rimuru.png" alt="" width={2063} height={1518} sizes="100px" />
+              <img
+                src={SLIME_IMAGE.src}
+                srcSet={SLIME_IMAGE.srcSet}
+                sizes="5.65rem"
+                alt=""
+                width={SLIME_IMAGE.width}
+                height={SLIME_IMAGE.height}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
             <form
               id="contact-form"

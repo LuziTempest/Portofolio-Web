@@ -77,7 +77,7 @@ export function AboutSection() {
       <div ref={stageRef} className={styles.stage} data-about-stage>
         <div className={styles.scene} aria-hidden="true">
           <Image
-            src="/images/about/background.jpg"
+            src="/images/about/background.webp"
             alt=""
             fill
             sizes="100vw"
@@ -104,7 +104,7 @@ export function AboutSection() {
               <div className={styles.profile}>
                 <div className={styles.portrait}>
                   <Image
-                    src="/images/about/portrait.png"
+                    src="/images/about/portrait.webp"
                     alt={`Portrait of ${PROFILE.name} in front of team photographs`}
                     fill
                     sizes="(max-width: 700px) 110px, 154px"

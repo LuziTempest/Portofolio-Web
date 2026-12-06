@@ -31,7 +31,7 @@ const organizations: readonly OrganizationSource[] = [
   {
     id: "bayucaraka",
     name: "Bayucaraka ITS",
-    logo: "/images/logo/bayucaraka-white.png",
+    logo: "/images/logo/bayucaraka-white.webp",
     description: "Bayucaraka is an ITS research team focused on unmanned aerial vehicles (UAVs).",
     roles: [
       {
@@ -51,7 +51,7 @@ const organizations: readonly OrganizationSource[] = [
   {
     id: "lab-alpro",
     name: "Lab Alpro",
-    logo: "/images/logo/alpro.png",
+    logo: "/images/logo/alpro.webp",
     description: "The Algorithms and Programming Laboratory at ITS supports student learning through lab sessions and workshops.",
     roles: [
       {
@@ -70,7 +70,7 @@ const organizations: readonly OrganizationSource[] = [
   {
     id: "bem-fteic",
     name: "BEM FTEIC ITS",
-    logo: "/images/logo/bem-fteic.png",
+    logo: "/images/logo/bem-fteic.webp",
     description: "BEM FTEIC ITS is the faculty’s student executive board.",
     roles: [
       {

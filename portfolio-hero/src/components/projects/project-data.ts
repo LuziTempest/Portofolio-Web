@@ -75,14 +75,14 @@ export const projects: readonly Project[] = [
     },
     gallery: [
       {
-        src: `${gcs}/mission-planning.png`,
+        src: `${gcs}/mission-planning.webp`,
         width: 1222,
         height: 677,
         alt: "Satellite map with mission waypoints and a waypoint table",
         caption: "Mission planning and waypoint management",
       },
       {
-        src: `${gcs}/live-mission.png`,
+        src: `${gcs}/live-mission.webp`,
         width: 1272,
         height: 675,
         alt: "Three-dimensional mission map beside the UAV flight instruments",
@@ -100,7 +100,7 @@ export const projects: readonly Project[] = [
       kind: "aircraft",
       layers: [
         { src: `${gcs}/aircraft-side.png`, width: 802, height: 323 },
-        { src: `${gcs}/aircraft-angle.png`, width: 4080, height: 2296 },
+        { src: `${gcs}/aircraft-angle.webp`, width: 960, height: 540 },
       ],
     },
   },

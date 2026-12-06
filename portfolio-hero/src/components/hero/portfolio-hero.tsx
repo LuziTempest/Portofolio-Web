@@ -4,13 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HERO_INTRO_TIMING, playHeroIntro } from "./hero-intro";
 import { createPortraitParticles } from "./portrait-particles";
 import { stickyScroll } from "../scroll-motion";
+import { SLIME_IMAGE } from "../slime-image";
 import styles from "./portfolio-hero.module.css";
 
 const TITLE = "PORTOFOLIO";
 
 const HERO_ASSETS = {
   portrait: "/images/zulkarnaen-portrait.webp",
-  slime: "/images/rimuru.png",
+  slime: SLIME_IMAGE,
 };
 
 function clamp(value: number) {
@@ -344,11 +345,14 @@ export function PortfolioHero() {
         <div ref={shadowRef} className={styles.shadow} aria-hidden="true" />
         <div ref={reflectionRef} className={styles.reflection} aria-hidden="true" />
         <div ref={slimeRef} className={styles.slime} aria-hidden="true">
+          {/* Matches .slime width: clamp(3.65rem, 8.5vw, 7.25rem). */}
           <img
-            src={HERO_ASSETS.slime}
+            src={HERO_ASSETS.slime.src}
+            srcSet={HERO_ASSETS.slime.srcSet}
+            sizes="(max-width: 687px) 58px, (max-width: 1365px) 8.5vw, 116px"
             alt=""
-            width={2063}
-            height={1518}
+            width={HERO_ASSETS.slime.width}
+            height={HERO_ASSETS.slime.height}
             onLoad={(event) => showAssetFallback(event.currentTarget, false)}
             onError={(event) => showAssetFallback(event.currentTarget, true)}
           />
