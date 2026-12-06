@@ -197,7 +197,7 @@ export function PortfolioHero() {
         shadow: shadowRef.current!,
         reflection: reflectionRef.current!,
         title,
-        letters: Array.from(title.querySelectorAll("span")),
+        letters: Array.from(title.querySelectorAll<HTMLElement>("[data-letter]")),
       });
 
       assemblyTimer = window.setTimeout(queuePaint, HERO_INTRO_TIMING.portraitAssemblyStart + 16);
@@ -336,7 +336,12 @@ export function PortfolioHero() {
         <div className={styles.titleBlock}>
           <p ref={titleRef} className={styles.title} aria-hidden="true">
             {Array.from(TITLE, (letter, index) => (
-              <span key={index} data-letter={letter}>{letter}</span>
+              <span key={index} className={styles.letter} data-letter={letter}>
+                {letter}
+                <span className={styles.fillMask} data-fill-mask>
+                  <span className={styles.fill}>{letter}</span>
+                </span>
+              </span>
             ))}
           </p>
           <p className={styles.subtitle}>Software Developer</p>

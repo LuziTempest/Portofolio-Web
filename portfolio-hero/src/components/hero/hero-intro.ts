@@ -152,16 +152,22 @@ export function playHeroIntro({ stage, slime, shadow, reflection, title, letters
     };
   }));
 
-  // Each outlined letter fills from the bottom as the slime passes over it.
+  // Each outlined letter fills from the bottom as the slime passes over it: the mask slides up while its
+  // content slides down by the same distance, so the glyph stays put.
   letters.forEach((letter, index) => {
+    const mask = letter.querySelector<HTMLElement>("[data-fill-mask]");
+    const fill = mask?.firstElementChild;
+    if (!mask || !(fill instanceof HTMLElement)) return;
     const progress = (letterCenters[index] - left) / (right - left);
     const fillTime = sweepStart + (sweepEnd - sweepStart) * progress;
-    animate(letter, [
-      { offset: 0, backgroundSize: "100% 0%" },
-      { offset: at(fillTime), backgroundSize: "100% 0%", easing: settle },
-      { offset: at(fillTime + DURATION.fast), backgroundSize: "100% 100%" },
-      { offset: 1, backgroundSize: "100% 100%" },
-    ]);
+    for (const [element, hidden] of [[mask, "translateY(1.2em)"], [fill, "translateY(-1.2em)"]] as const) {
+      animate(element, [
+        { offset: 0, transform: hidden },
+        { offset: at(fillTime), transform: hidden, easing: settle },
+        { offset: at(fillTime + DURATION.fast), transform: "translateY(0)" },
+        { offset: 1, transform: "translateY(0)" },
+      ]);
+    }
   });
 
   return {

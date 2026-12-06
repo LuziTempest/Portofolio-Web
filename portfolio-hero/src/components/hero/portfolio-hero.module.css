@@ -224,17 +224,30 @@
   user-select: none;
 }
 
-.title span {
+/* Each letter: invisible text for layout, an outline in ::before, and a gradient fill revealed by a mask.
+   The reveal only moves transforms so it stays on the compositor. */
+.letter {
   position: relative;
   display: inline-block;
   color: transparent;
-  background: linear-gradient(180deg, #fff 10%, #ecf2ff 54%, #aebfdf 100%) bottom / 100% 100% no-repeat;
+}
+
+.fillMask {
+  position: absolute;
+  inset: -0.1em;
+  overflow: hidden;
+}
+
+.fill {
+  position: absolute;
+  inset: 0.1em;
+  color: transparent;
+  background: linear-gradient(180deg, #fff 10%, #ecf2ff 54%, #aebfdf 100%);
   background-clip: text;
 }
 
-/* Outline layer under the gradient fill: visible from the first frame, then the intro fills each letter.
-   Geist's variable outlines overlap, so the stroke is painted first and an opaque fill hides the seams. */
-.title span::before {
+/* Geist's variable outlines overlap, so the stroke is painted first and an opaque fill hides the seams. */
+.letter::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -246,11 +259,15 @@
   transition: opacity var(--duration-reveal) var(--ease-out);
 }
 
-.stage[data-intro] .title span {
-  background-size: 100% 0%;
+.stage[data-intro] .fillMask {
+  transform: translateY(1.2em);
 }
 
-.stage[data-intro] .title span::before {
+.stage[data-intro] .fill {
+  transform: translateY(-1.2em);
+}
+
+.stage[data-intro] .letter::before {
   opacity: 1;
 }
 
@@ -477,11 +494,11 @@
 
 /* The intro never plays here, so show the finished hero before the client removes data-intro. */
 @media (prefers-reduced-motion: reduce), (scripting: none) {
-  .stage[data-intro] .title span {
-    background-size: 100% 100%;
+  .stage[data-intro] :is(.fillMask, .fill) {
+    transform: none;
   }
 
-  .stage[data-intro] .title span::before {
+  .stage[data-intro] .letter::before {
     opacity: 0;
   }
 
