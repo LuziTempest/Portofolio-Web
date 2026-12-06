@@ -4,7 +4,7 @@
   --experience-watermark-distance: 72px;
   background:
     radial-gradient(ellipse min(48rem, 85vw) 28rem at 15% 4%, #18274a78, transparent 90%),
-    #05070f;
+    var(--color-bg);
   border-block-start: 1px solid #91adf025;
 }
 
@@ -35,9 +35,9 @@
 
 .heading {
   margin: 0;
-  color: #f0f5ff;
+  color: var(--color-text);
   font-size: clamp(2.5rem, 5.5vw, 6rem);
-  font-weight: 680;
+  font-weight: var(--weight-bold);
   letter-spacing: -0.075em;
   line-height: 0.98;
 }
@@ -75,7 +75,7 @@
   left: 0;
   width: 2.9rem;
   height: 1px;
-  background: #a0bdff;
+  background: var(--color-accent);
   box-shadow: 0 0 0.85rem #73a6ff76;
   content: "";
 }
@@ -94,9 +94,9 @@
   display: block;
   width: max-content;
   margin-inline-start: auto;
-  color: #9cbeff;
+  color: var(--color-accent);
   font-size: clamp(2.8rem, 6.45vw, 6.45rem);
-  font-weight: 770;
+  font-weight: var(--weight-bold);
   letter-spacing: -0.06em;
   line-height: 1.12;
   opacity: 0.075;
@@ -118,8 +118,8 @@
   width: clamp(3.1rem, 5.8vw, 5.2rem);
   aspect-ratio: 1;
   border: 1px solid #86a8e744;
-  border-radius: 0.95rem;
-  background: radial-gradient(circle at 22% 2%, #1d335d, #0b1325 82%);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 22% 2%, #1d335d, var(--color-surface) 82%);
 }
 
 .logo {
@@ -130,9 +130,9 @@
 
 .organization {
   margin: 0 0 0.45rem;
-  color: #eef4ff;
+  color: var(--color-text);
   font-size: clamp(1.4rem, 3.15vw, 3.25rem);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   letter-spacing: -0.045em;
   line-height: 1.04;
   text-transform: uppercase;
@@ -142,7 +142,7 @@
   max-width: 62ch;
   margin: 0;
   color: #b9c7df;
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.55;
 }
 
@@ -166,7 +166,7 @@
   margin: 0;
   color: #eaf2ff;
   font-size: clamp(1.12rem, 1.85vw, 1.48rem);
-  font-weight: 630;
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.026em;
   line-height: 1.25;
 }
@@ -179,13 +179,13 @@
   gap: 0.25rem 0.55rem;
   margin: 0;
   color: #b8cdf4;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
 }
 
 .duration {
-  color: #a0afc9;
+  color: var(--color-text-muted);
 }
 
 .duration::before {
@@ -194,7 +194,7 @@
   aspect-ratio: 1;
   margin-inline-end: 0.55rem;
   border-radius: 50%;
-  background: #7d95b9;
+  background: var(--color-text-subtle);
   vertical-align: 0.21em;
   content: "";
 }
@@ -206,12 +206,12 @@
   margin: 1.05rem 0 1.25rem;
   padding-inline-start: 1.05rem;
   color: #c5d0e5;
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.55;
 }
 
 .contributions li::marker {
-  color: #94baff;
+  color: var(--color-accent);
 }
 
 .skills {
@@ -225,19 +225,19 @@
   padding: 0.65rem 0.8rem 0.72rem;
   border: 1px solid #86a8e72c;
   border-radius: 0.5rem;
-  background: #0e17297d;
+  background: color-mix(in srgb, var(--color-surface) 49%, transparent);
 }
 
 .skills dt {
   color: #b8d1ff;
-  font-size: 0.875rem;
-  font-weight: 620;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .skills dd {
   margin: 0.29rem 0 0;
   color: #c4d0e5;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.46;
 }
 

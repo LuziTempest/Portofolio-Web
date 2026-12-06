@@ -1,3 +1,5 @@
+import { EASE } from "../../lib/motion-tokens";
+
 const referenceDuration = 4000;
 const duration = 4000; // Playback duration in milliseconds.
 const titleDescentStart = 2440;
@@ -41,9 +43,7 @@ type GelPose = {
 
 const sweepStart = 1530;
 const sweepEnd = 2200;
-const fall = "cubic-bezier(0.55, 0, 0.9, 0.5)";
-const rise = "cubic-bezier(0.08, 0.55, 0.42, 1)";
-const settle = "cubic-bezier(0.22, 1, 0.36, 1)";
+const { fall, rise, out: settle } = EASE;
 
 function at(time: number) {
   return time / referenceDuration;
@@ -96,7 +96,7 @@ export function playHeroIntro({
     { time: 1060, x: centerX, lift: 0, scaleX: 1.15, scaleY: 0.88, easing: rise },
     { time: 1133, x: centerX, lift: bounce * 0.13, scaleX: 0.98, scaleY: 1.03, easing: fall },
     { time: 1190, x: centerX, lift: 0, scaleX: 1.05, scaleY: 0.95, easing: settle },
-    { time: 1250, x: centerX, lift: 0, scaleX: 1, scaleY: 1, easing: "ease-in-out" },
+    { time: 1250, x: centerX, lift: 0, scaleX: 1, scaleY: 1, easing: EASE.inOut },
     { time: 1435, x: left, lift: 0, scaleX: 1.08, scaleY: 0.9, tilt: -8, easing: fall },
     { time: sweepStart, x: left, lift: 0, scaleX: 1.3, scaleY: 0.69, tilt: -11 },
   ];

@@ -1,7 +1,7 @@
 .section {
   --project-gutter: clamp(1.125rem, 4.2vw, 4.5rem);
-  color: #eff4ff;
-  background: #05070f;
+  color: var(--color-text);
+  background: var(--color-bg);
   border-block-start: 1px solid #91adf02b;
 }
 
@@ -14,9 +14,9 @@
 
 .heading {
   margin: 0 0 clamp(1.6rem, 5vw, 3rem);
-  color: #f1f5ff;
+  color: var(--color-text);
   font-size: clamp(2.8rem, 6.4vw, 5.75rem);
-  font-weight: 680;
+  font-weight: var(--weight-bold);
   line-height: 0.99;
   letter-spacing: -0.072em;
 }
@@ -37,7 +37,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid #90b4f06e;
-  border-radius: 0.8rem;
+  border-radius: var(--radius-md);
   background: #0a101d;
 }
 
@@ -57,7 +57,7 @@
   max-width: 33ch;
   margin: 0;
   font-size: clamp(1.15rem, 2vw, 1.8rem);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.04em;
   line-height: 1.14;
 }
@@ -65,7 +65,7 @@
 .category {
   margin: 0 0 0.35rem;
   color: #a0bce8;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
 }
 
@@ -78,10 +78,10 @@
   padding: 0.45rem 0.9rem;
   border: 1px solid #91baff8c;
   border-radius: 0.45rem;
-  background: #111e37;
+  background: var(--color-surface-raised);
   color: #e8f1ff;
-  font-size: 0.875rem;
-  font-weight: 620;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -120,8 +120,8 @@
     overflow-anchor: none;
     padding: 0;
     background:
-      radial-gradient(ellipse at 51% 49%, #172b54 0%, #101b36 29%, #080d1c 63%, transparent 82%),
-      #05070f;
+      radial-gradient(ellipse at 51% 49%, #172b54 0%, var(--color-surface-raised) 29%, #080d1c 63%, transparent 82%),
+      var(--color-bg);
   }
 
   .section[data-project-motion] .heading {
@@ -132,7 +132,7 @@
     width: max-content;
     margin: 0;
     transform: translate3d(var(--title-x), var(--title-y), 0) translate(-50%, -50%) scale(var(--title-scale, 1));
-    text-shadow: 0 0.13em 0.42em #030611a8;
+    text-shadow: 0 0.13em 0.42em color-mix(in srgb, var(--color-bg) 65.9%, transparent);
   }
 
   .section[data-project-motion] .orbit {
@@ -171,7 +171,7 @@
 
   .section[data-project-motion] .cover {
     border-color: rgb(140 186 255 / calc(0.25 + var(--card-light, 0) * 0.75));
-    box-shadow: 0 1rem 2.2rem #02040bb3, 0 0 1.75rem rgb(81 144 255 / var(--card-light, 0.14));
+    box-shadow: 0 1rem 2.2rem color-mix(in srgb, var(--color-bg) 70.2%, transparent), 0 0 1.75rem rgb(81 144 255 / var(--card-light, 0.14));
   }
 
   .section[data-project-motion] .caption {
@@ -190,7 +190,7 @@
     display: block;
     margin: 0;
     color: #a8bddf;
-    font-size: 0.875rem;
+    font-size: var(--text-sm);
     text-align: center;
   }
 }

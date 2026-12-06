@@ -1,14 +1,14 @@
 .section {
   --gutter: clamp(1.125rem, 5.5vw, 6rem);
-  color: #f5f7ff;
+  color: var(--color-text);
   border-block-start: 1px solid #91adf02b;
-  background: #05070f;
+  background: var(--color-bg);
 }
 
 .stage {
   background:
-    radial-gradient(ellipse at 34% 51%, #132547 0%, #0a1328 42%, transparent 74%),
-    #05070f;
+    radial-gradient(ellipse at 34% 51%, #132547 0%, var(--color-surface) 42%, transparent 74%),
+    var(--color-bg);
 }
 
 .panel {
@@ -32,20 +32,20 @@
 .copy h2,
 .copy h3 {
   margin: 0;
-  color: #f7f9ff;
+  color: var(--color-text);
   font-size: clamp(2.25rem, 6.6vw, 6rem);
-  font-weight: 730;
+  font-weight: var(--weight-bold);
   letter-spacing: -0.064em;
   line-height: 1.025;
-  text-shadow: 0 0 0.35em #9fc4ff36, 0 0 0.85em #6799ff32;
+  text-shadow: 0 0 0.35em color-mix(in srgb, var(--color-accent) 21.2%, transparent), 0 0 0.85em #6799ff32;
   text-wrap: balance;
 }
 
 .category {
   margin: 0 0 1rem;
-  color: #b0cdff;
+  color: var(--color-focus);
   font-size: clamp(0.875rem, 1.2vw, 1rem);
-  font-weight: 640;
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.13em;
   line-height: 1.35;
   text-transform: uppercase;
@@ -123,9 +123,9 @@
       position: absolute;
       left: var(--gutter);
       display: block;
-      color: #9dc3ff;
-      font-size: clamp(3.25rem, 10.75vw, 11rem);
-      font-weight: 760;
+      color: var(--color-accent);
+      font-size: var(--text-display);
+      font-weight: var(--weight-bold);
       letter-spacing: -0.067em;
       line-height: 1;
       text-transform: uppercase;
@@ -140,7 +140,7 @@
     .lower {
       bottom: clamp(1.5rem, 6svh, 4.5rem);
       left: max(var(--gutter), 15vw);
-      color: #6daaff;
+      color: var(--color-accent-strong);
       opacity: 0.08;
     }
   }

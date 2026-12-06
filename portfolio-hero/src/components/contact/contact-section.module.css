@@ -5,12 +5,12 @@
   isolation: isolate;
   overflow: clip;
   min-block-size: 100svh;
-  color: #f3f7ff;
+  color: var(--color-text);
   border-block-start: 1px solid #91adf026;
   background:
     radial-gradient(ellipse at 48% 24%, #1935648c 0%, #0b193c47 40%, transparent 71%),
     radial-gradient(ellipse at 84% 57%, #13264d51 0%, transparent 63%),
-    #05070f;
+    var(--color-bg);
 }
 
 .section::before {
@@ -20,7 +20,7 @@
   inset-inline-start: 50%;
   width: min(82vw, 68rem);
   height: clamp(8rem, 24vw, 20rem);
-  border: 1px solid #6ca7ff42;
+  border: 1px solid color-mix(in srgb, var(--color-accent-strong) 25.9%, transparent);
   border-radius: 50%;
   box-shadow: inset 0 0 2.4rem #4c7fc335, 0 0 2.8rem #4184ff26;
   transform: translateX(-50%) rotate(-10deg);
@@ -38,7 +38,7 @@
 .title {
   margin: 0 0 clamp(2rem, 4.5svh, 3rem);
   font-size: clamp(2.25rem, 8.5vw, 7.5rem);
-  font-weight: 750;
+  font-weight: var(--weight-bold);
   line-height: 0.98;
   letter-spacing: -0.072em;
   text-align: center;
@@ -79,16 +79,16 @@
 .collaborate {
   padding: clamp(1.15rem, 2.1vw, 2rem);
   border: 1px solid var(--border);
-  border-radius: 1.05rem;
-  background: linear-gradient(150deg, #142342 0%, #0c152b 62%, #0a1123);
-  box-shadow: inset 0 1px 0 #b6d2ff0e, 0 0.75rem 2rem #0205118c;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, #142342 0%, var(--color-surface) 62%, var(--color-surface));
+  box-shadow: inset 0 1px 0 #b6d2ff0e, 0 0.75rem 2rem color-mix(in srgb, var(--color-bg) 54.9%, transparent);
 }
 
 .form {
   display: grid;
   gap: 1.05rem;
   border-color: #8fbcff66;
-  box-shadow: inset 0 1px 0 #b6d2ff24, 0 0 2.1rem #6caaff20, 0 1rem 2.3rem #020511a6;
+  box-shadow: inset 0 1px 0 #b6d2ff24, 0 0 2.1rem color-mix(in srgb, var(--color-accent-strong) 12.5%, transparent), 0 1rem 2.3rem color-mix(in srgb, var(--color-bg) 65.1%, transparent);
 }
 
 .slime {
@@ -130,7 +130,7 @@
 .field label {
   color: #e0edff;
   font-size: 0.9375rem;
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
 }
 
 .field :is(input, textarea) {
@@ -139,8 +139,8 @@
   padding: 0.68rem 0.8rem;
   border: 1px solid #7da1da5c;
   border-radius: 0.5rem;
-  background: #080f20;
-  color: #f3f7ff;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   line-height: 1.42;
 }
@@ -159,7 +159,7 @@
 }
 
 .field :is(input, textarea):focus {
-  border-color: #a3cdff;
+  border-color: var(--color-focus);
   outline: 2px solid #81b7ff;
   outline-offset: 2px;
 }
@@ -167,12 +167,12 @@
 .error,
 .status {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
 .error {
-  color: #ffb2bf;
+  color: var(--color-error);
 }
 
 .status:empty {
@@ -194,7 +194,7 @@
   border-radius: 0.53rem;
   background: linear-gradient(150deg, #3864ab, #244b88);
   color: #fff;
-  font-weight: 660;
+  font-weight: var(--weight-bold);
   cursor: pointer;
 }
 
@@ -206,9 +206,9 @@
 .connect h3,
 .collaborate h3 {
   margin: 0 0 1.2rem;
-  color: #f0f6ff;
+  color: var(--color-text);
   font-size: clamp(1.3rem, 2.15vw, 1.85rem);
-  font-weight: 690;
+  font-weight: var(--weight-bold);
   line-height: 1.08;
   letter-spacing: -0.043em;
 }
@@ -231,14 +231,14 @@
   padding: 0.65rem;
   border: 1px solid #6e94d74c;
   border-radius: 0.67rem;
-  background: #0a142a;
-  color: #edf4ff;
+  background: var(--color-surface);
+  color: var(--color-text);
   text-decoration: none;
 }
 
 .social:is(:hover, :focus-visible) {
   border-color: #8fc0ff;
-  box-shadow: 0 0 0.85rem #6aa7ff3d;
+  box-shadow: 0 0 0.85rem color-mix(in srgb, var(--color-accent-strong) 23.9%, transparent);
 }
 
 .socialIcon {
@@ -260,7 +260,7 @@
 }
 
 .linkedin {
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   line-height: 1;
 }
 
@@ -271,12 +271,12 @@
 
 .platform {
   font-size: 0.925rem;
-  font-weight: 630;
+  font-weight: var(--weight-semibold);
 }
 
 .account {
   color: #afc4e9;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
   user-select: text;
 }

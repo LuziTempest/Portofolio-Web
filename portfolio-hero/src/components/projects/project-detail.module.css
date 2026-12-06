@@ -3,7 +3,7 @@
   min-height: 100svh;
   background:
     radial-gradient(ellipse min(59rem, 100vw) 32rem at 77% 12%, #182a51 0%, transparent 92%),
-    #05070f;
+    var(--color-bg);
 }
 
 .container {
@@ -26,8 +26,8 @@
   align-items: center;
   min-height: 2.75rem;
   color: #c6dcff;
-  font-size: 1rem;
-  font-weight: 580;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
   text-decoration-color: #719bdf78;
   text-underline-offset: 0.3em;
 }
@@ -53,16 +53,16 @@
   margin: 0 0 0.95rem;
   color: #afcbff;
   font-size: 0.9rem;
-  font-weight: 620;
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
 .intro h1 {
   margin: 0;
-  color: #f4f7ff;
+  color: var(--color-text);
   font-size: clamp(2.4rem, 4.05vw, 4.45rem);
-  font-weight: 690;
+  font-weight: var(--weight-bold);
   letter-spacing: -0.065em;
   line-height: 1.02;
   text-wrap: balance;
@@ -95,9 +95,9 @@
   width: 100%;
   height: auto;
   border: 1px solid #87b2ff88;
-  border-radius: 0.95rem;
-  background: #0b1326;
-  box-shadow: 0 0 1.9rem #4d8af030, 0 1.2rem 3rem #01020792;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 0 1.9rem #4d8af030, 0 1.2rem 3rem color-mix(in srgb, var(--color-bg) 57.3%, transparent);
 }
 
 .cover figcaption,
@@ -122,7 +122,7 @@
 }
 
 .scene[data-accent="aircraft"] .layer {
-  filter: drop-shadow(0 0.75rem 1rem #020610ad) drop-shadow(0 0 0.9rem #77b8ff55);
+  filter: drop-shadow(0 0.75rem 1rem color-mix(in srgb, var(--color-bg) 67.8%, transparent)) drop-shadow(0 0 0.9rem #77b8ff55);
 }
 
 .scene[data-accent="aircraft"] .layer:first-of-type {
@@ -151,8 +151,8 @@
   object-fit: cover;
   border: 1px solid #86b5ff99;
   border-radius: 0.65rem;
-  background: #101a31;
-  box-shadow: 0 0.75rem 2rem #01040c9c;
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.75rem 2rem color-mix(in srgb, var(--color-bg) 61.2%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -178,7 +178,7 @@
 .documentation h2 {
   margin: 0;
   font-size: clamp(1.65rem, 3.1vw, 2.7rem);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.042em;
   line-height: 1.1;
   text-wrap: balance;
@@ -192,7 +192,7 @@
 .skills,
 .tools {
   color: #becce5;
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.55;
 }
 
@@ -208,7 +208,7 @@
   padding: 0.86rem 1rem;
   border: 1px solid #7c9ed233;
   border-radius: 0.55rem;
-  background: #0c1427;
+  background: var(--color-surface);
 }
 
 .contribution dt,
@@ -216,8 +216,8 @@
 .skills h3 {
   margin: 0;
   color: #e0ebff;
-  font-size: 1rem;
-  font-weight: 640;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
 }
 
 .contribution dd,
@@ -258,11 +258,11 @@
   display: block;
   border: 1px solid #8aa6e34d;
   border-radius: 0.65rem;
-  background: #0c1527;
+  background: var(--color-surface);
 }
 
 .gallery a:hover {
-  border-color: #91bfff;
+  border-color: var(--color-accent);
 }
 
 .gallery img {
