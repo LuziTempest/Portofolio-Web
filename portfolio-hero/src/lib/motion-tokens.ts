@@ -12,4 +12,5 @@ export const DURATION = {
   fast: 150,
   hover: 240,
   reveal: 600,
+  heroIntro: 2200,
 } as const;

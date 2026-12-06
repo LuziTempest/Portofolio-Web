@@ -54,10 +54,8 @@ export function PortfolioHero() {
   const slimeRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const reflectionRef = useRef<HTMLDivElement>(null);
-  const titleBlockRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const subtitleRef = useRef<HTMLParagraphElement>(null);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLParagraphElement>(null);
   const skipRef = useRef<HTMLButtonElement>(null);
   const finishRef = useRef<(() => void) | null>(null);
 
@@ -68,7 +66,8 @@ export function PortfolioHero() {
     const portrait = portraitRef.current!;
     const portraitLayer = portrait.parentElement!;
     const slimeImage = slimeRef.current!.querySelector("img")!;
-    const heading = headingRef.current!;
+    const name = nameRef.current!;
+    const title = titleRef.current!;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let intro: ReturnType<typeof playHeroIntro> | null = null;
@@ -134,7 +133,7 @@ export function PortfolioHero() {
         const assembly = smoothProgress(timing.portraitAssemblyStart, timing.portraitAssemblyEnd, elapsed);
         const fadeIn = smoothProgress(timing.portraitAssemblyStart, timing.portraitFadeInEnd, elapsed);
         const photoOpacity = smoothProgress(timing.portraitCrossfadeStart, timing.portraitCrossfadeEnd, elapsed);
-        portraitLayer.style.opacity = String(photoOpacity);
+        portraitLayer.style.setProperty("--portrait-reveal", String(photoOpacity));
         const dustOpacity = fadeIn * (1 - photoOpacity);
 
         if (dustOpacity > 0 && getParticles()) {
@@ -172,14 +171,14 @@ export function PortfolioHero() {
       const animation = intro;
       intro = null;
       animation?.cancel();
-      delete document.documentElement.dataset.heroBoot;
       delete stage.dataset.intro;
+      portraitLayer.style.removeProperty("--portrait-reveal");
       portraitLayer.style.removeProperty("opacity");
       clearCanvas();
       queuePaint();
 
       if (restoreFocus && document.activeElement === skipRef.current) {
-        heading.focus({ preventScroll: true });
+        name.focus({ preventScroll: true });
       }
     }
 
@@ -189,20 +188,15 @@ export function PortfolioHero() {
         return;
       }
 
-      portraitLayer.style.opacity = "0";
       stage.dataset.intro = "running";
-      delete document.documentElement.dataset.heroBoot;
       introStart = performance.now();
       intro = playHeroIntro({
         stage,
         slime: slimeRef.current!,
         shadow: shadowRef.current!,
         reflection: reflectionRef.current!,
-        heading,
-        letters: Array.from(heading.querySelectorAll("span")),
-        titleBlock: titleBlockRef.current!,
-        header: headerRef.current!,
-        subtitle: subtitleRef.current!,
+        title,
+        letters: Array.from(title.querySelectorAll("span")),
       });
 
       assemblyTimer = window.setTimeout(queuePaint, HERO_INTRO_TIMING.portraitAssemblyStart + 16);
@@ -299,15 +293,16 @@ export function PortfolioHero() {
 
   return (
     <section ref={sectionRef} className={styles.hero} aria-labelledby="hero-title" data-hero>
-      <div ref={stageRef} className={styles.stage} data-hero-stage>
+      {/* "pending" until the client decides whether to play the intro; CSS shows the outlined title meanwhile. */}
+      <div ref={stageRef} className={styles.stage} data-hero-stage data-intro="pending">
         <div className={styles.aurora} aria-hidden="true" />
         <div className={styles.frame} aria-hidden="true" />
 
-        <header ref={headerRef} className={styles.header}>
-          <p className={styles.name}>
+        <header className={styles.header}>
+          <h1 ref={nameRef} className={styles.name} id="hero-title" tabIndex={-1}>
             <span className={styles.mark} aria-hidden="true" />
             Zulkarnaen Ramdhani
-          </p>
+          </h1>
           {canFullscreen && (
             <button
               type="button"
@@ -337,13 +332,13 @@ export function PortfolioHero() {
         </div>
         <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
 
-        <div ref={titleBlockRef} className={styles.titleBlock}>
-          <h1 ref={headingRef} className={styles.title} id="hero-title" aria-label={TITLE} tabIndex={-1}>
+        <div className={styles.titleBlock}>
+          <p ref={titleRef} className={styles.title} aria-hidden="true">
             {Array.from(TITLE, (letter, index) => (
-              <span key={index} aria-hidden="true">{letter}</span>
+              <span key={index} data-letter={letter}>{letter}</span>
             ))}
-          </h1>
-          <p ref={subtitleRef} className={styles.subtitle}>Software Developer</p>
+          </p>
+          <p className={styles.subtitle}>Software Developer</p>
         </div>
 
         <div ref={shadowRef} className={styles.shadow} aria-hidden="true" />

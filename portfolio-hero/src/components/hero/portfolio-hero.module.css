@@ -7,6 +7,7 @@
 
 .stage {
   --gutter: clamp(1.25rem, 4.2vw, 4.5rem);
+  --portrait-ghost: 0.22;
   position: sticky;
   top: 0;
   height: 100svh;
@@ -98,6 +99,10 @@
   font-weight: var(--weight-semibold);
   letter-spacing: -0.035em;
   color: var(--color-text);
+}
+
+.name:focus-visible {
+  outline: none;
 }
 
 .mark {
@@ -214,23 +219,43 @@
   font-size: var(--text-hero);
   font-weight: var(--weight-bold);
   line-height: 0.93;
+  letter-spacing: var(--tracking-display);
   white-space: nowrap;
   user-select: none;
 }
 
 .title span {
+  position: relative;
   display: inline-block;
   color: transparent;
-  background: linear-gradient(180deg, #fff 10%, #ecf2ff 54%, #aebfdf 100%);
+  background: linear-gradient(180deg, #fff 10%, #ecf2ff 54%, #aebfdf 100%) bottom / 100% 100% no-repeat;
   background-clip: text;
 }
 
-.title span:not(:last-child) {
-  margin-inline-end: -0.072em;
+/* Outline layer under the gradient fill: visible from the first frame, then the intro fills each letter.
+   Geist's variable outlines overlap, so the stroke is painted first and an opaque fill hides the seams. */
+.title span::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: attr(data-letter);
+  color: var(--color-bg);
+  -webkit-text-stroke: max(2px, 0.024em) color-mix(in srgb, var(--color-accent) 72%, transparent);
+  paint-order: stroke fill;
+  opacity: 0;
+  transition: opacity var(--duration-reveal) var(--ease-out);
 }
 
-.title:focus-visible {
-  outline: none;
+.stage[data-intro] .title span {
+  background-size: 100% 0%;
+}
+
+.stage[data-intro] .title span::before {
+  opacity: 1;
+}
+
+.stage[data-intro] .portrait {
+  opacity: max(var(--portrait-ghost), var(--portrait-reveal, 0));
 }
 
 .subtitle {
@@ -370,20 +395,12 @@
   transform: rotate(45deg);
 }
 
-.stage[data-intro] .scrollLink,
-:global(html[data-hero-boot]) .scrollLink {
+.stage[data-intro] .scrollLink {
   display: none;
 }
 
-.stage[data-intro] .skip,
-:global(html[data-hero-boot]) .skip {
+.stage[data-intro] .skip {
   display: flex;
-}
-
-:global(html[data-hero-boot]) .header,
-:global(html[data-hero-boot]) .portrait,
-:global(html[data-hero-boot]) .titleBlock {
-  opacity: 0;
 }
 
 @media (max-width: 700px) {
@@ -453,9 +470,30 @@
     position: relative;
   }
 
-  .stage[data-intro] .skip,
-  :global(html[data-hero-boot]) .skip,
   .canvas {
     display: none;
+  }
+}
+
+/* The intro never plays here, so show the finished hero before the client removes data-intro. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .stage[data-intro] .title span {
+    background-size: 100% 100%;
+  }
+
+  .stage[data-intro] .title span::before {
+    opacity: 0;
+  }
+
+  .stage[data-intro] .portrait {
+    opacity: 1;
+  }
+
+  .stage[data-intro] .skip {
+    display: none;
+  }
+
+  .stage[data-intro] .scrollLink {
+    display: flex;
   }
 }
