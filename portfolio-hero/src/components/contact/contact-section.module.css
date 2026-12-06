@@ -289,6 +289,9 @@
 }
 
 .collaborate h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: inherit;
   text-decoration-color: #9ccaff6b;
   text-decoration-thickness: 1px;

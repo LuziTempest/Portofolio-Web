@@ -65,9 +65,10 @@ export function ProjectHeroMedia({ cover, accent }: { cover: ProjectMedia; accen
         />
         <figcaption>{cover.caption}</figcaption>
       </figure>
+      {/* Layers sit beside the cover above the fold; on the GCS page the second layer is the LCP element. */}
       {accent.layers.map((image) => (
         <div className={styles.layer} data-depth-layer key={image.src} aria-hidden="true">
-          <Image src={image.src} alt="" width={image.width} height={image.height} sizes="(max-width: 800px) 65vw, 36vw" />
+          <Image src={image.src} alt="" width={image.width} height={image.height} sizes="(max-width: 800px) 65vw, 36vw" loading="eager" />
         </div>
       ))}
     </div>
