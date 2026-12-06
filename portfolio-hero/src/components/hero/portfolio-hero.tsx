@@ -11,6 +11,7 @@ const TITLE = "PORTOFOLIO";
 
 const HERO_ASSETS = {
   portrait: "/images/zulkarnaen-portrait.webp",
+  portraitSrcSet: "/images/zulkarnaen-portrait-640.webp 640w, /images/zulkarnaen-portrait.webp 1280w",
   slime: SLIME_IMAGE,
 };
 
@@ -324,6 +325,9 @@ export function PortfolioHero() {
           <img
             ref={portraitRef}
             src={HERO_ASSETS.portrait}
+            srcSet={HERO_ASSETS.portraitSrcSet}
+            // Upper bound of the .portrait width: min(47rem, 86vw, ...).
+            sizes="(max-width: 874px) 86vw, 752px"
             alt="Zulkarnaen Ramdhani"
             width={1280}
             height={960}
